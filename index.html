@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102235">
+<title>MTAAFLOW Business OS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f8;color:#172b40}
+header{background:#102235;color:white;padding:24px 20px;border-radius:0 0 22px 22px}
+.brand{color:#37d0aa;font-size:24px;font-weight:800;letter-spacing:1px}
+header p{color:#c5d2dc;font-size:13px}
+main{padding:18px;max-width:850px;margin:auto}
+h2{font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:15px;margin-bottom:12px;box-shadow:0 3px 12px #1022350b}
+.card small{color:#778696}
+.number{font-size:22px;font-weight:800;margin-top:9px}
+.green{color:#079d7d}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px 0}
+nav button{border:0;padding:12px 15px;border-radius:10px;background:#e2e9ed;white-space:nowrap;font-weight:bold;color:#263c50}
+nav button.active{background:#102235;color:white}
+.section{display:none}
+.section.active{display:block}
+input{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #d5dfe5;border-radius:9px;font-size:15px}
+.action{background:#079d7d;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;width:100%;margin-bottom:12px}
+.entry{padding:13px 0;border-bottom:1px solid #e9eef1}
+.empty{color:#8996a2;text-align:center;padding:20px}
+footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">✦ MTAAFLOW</div>
+<p>BUSINESS OPERATING SYSTEM</p>
+<h2 style="color:white">Your business, in flow.</h2>
+<p>Manage your business from one place.</p>
+</header>
+
+<main>
+<nav>
+<button class="active" onclick="show('home',this)">Overview</button>
+<button onclick="show('sales',this)">Sales</button>
+<button onclick="show('stock',this)">Inventory</button>
+<button onclick="show('expenses',this)">Expenses</button>
+</nav>
+
+<section id="home" class="section active">
+<h2>Business Dashboard</h2>
+<div class="grid">
+<div class="card"><small>Total Sales</small><div class="number green" id="totalSales">KES 0</div></div>
+<div class="card"><small>Total Expenses</small><div class="number" id="totalExpenses">KES 0</div></div>
+<div class="card"><small>Products</small><div class="number" id="totalStock">0</div></div>
+<div class="card"><small>Net Balance</small><div class="number" id="balance">KES 0</div></div>
+</div>
+<div class="card">
+<h3>Welcome to MTAAFLOW</h3>
+<p>Manage sales, monitor stock and track business expenses.</p>
+<p class="green">One platform. Every business.</p>
+</div>
+</section>
+
+<section id="sales" class="section">
+<h2>Sales Management</h2>
+<div class="card">
+<label>Sale amount (KES)</label>
+<input type="number" id="saleAmount" placeholder="Enter sale amount">
+<button class="action" onclick="addSale()">Record Sale</button>
+</div>
+<div class="card"><h3>Recent Sales</h3><div id="salesList"></div></div>
+</section>
+
+<section id="stock" class="section">
+<h2>Inventory Management</h2>
+<div class="card">
+<label>Product name</label>
+<input id="productName" placeholder="Enter product name">
+<label>Quantity</label>
+<input id="productQty" type="number" placeholder="Enter quantity">
+<button class="action" onclick="addStock()">Add Product</button>
+</div>
+<div class="card"><h3>Your Products</h3><div id="stockList"></div></div>
+</section>
+
+<section id="expenses" class="section">
+<h2>Expense Management</h2>
+<div class="card">
+<label>Expense amount (KES)</label>
+<input id="expenseAmount" type="number" placeholder="Enter amount">
+<button class="action" onclick="addExpense()">Record Expense</button>
+</div>
+<div class="card"><h3>Recent Expenses</h3><div id="expenseList"></div></div>
+</section>
+</main>
+
+<footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
+
+<script>
+let sales=JSON.parse(localStorage.getItem('mfSales')||'[]');
+let stock=JSON.parse(localStorage.getItem('mfStock')||'[]');
+let expenses=JSON.parse(localStorage.getItem('mfExpenses')||'[]');
+
+function save(){
+localStorage.setItem('mfSales',JSON.stringify(sales));
+localStorage.setItem('mfStock',JSON.stringify(stock));
+localStorage.setItem('mfExpenses',JSON.stringify(expenses));
+render();
+}
+
+function money(n){
+return 'KES '+Number(n).toLocaleString('en-KE');
+}
+
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function addSale(){
+let v=Number(document.getElementById('saleAmount').value);
+if(v<=0||!Number.isFinite(v)){alert('Enter a valid amount');return;}
+sales.push(v);
+document.getElementById('saleAmount').value='';
+save();
+}
+
+function addExpense(){
+let v=Number(document.getElementById('expenseAmount').value);
+if(v<=0||!Number.isFinite(v)){alert('Enter a valid amount');return;}
+expenses.push(v);
+document.getElementById('expenseAmount').value='';
+save();
+}
+
+function addStock(){
+let name=document.getElementById('productName').value.trim();
+let qty=Number(document.getElementById('productQty').value);
+if(!name||!Number.isInteger(qty)||qty<0){alert('Enter a product and valid quantity');return;}
+stock.push({name,qty});
+document.getElementById('productName').value='';
+document.getElementById('productQty').value='';
+save();
+}
+
+function render(){
+let totalS=sales.reduce((a,b)=>a+b,0);
+let totalE=expenses.reduce((a,b)=>a+b,0);
+document.getElementById('totalSales').textContent=money(totalS);
+document.getElementById('totalExpenses').textContent=money(totalE);
+document.getElementById('totalStock').textContent=stock.length;
+document.getElementById('balance').textContent=money(totalS-totalE);
+
+document.getElementById('salesList').innerHTML=sales.length?
+sales.map((v,i)=>`<div class="entry">Sale ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join(''):'<div class="empty">No sales recorded yet.</div>';
+
+document.getElementById('expenseList').innerHTML=expenses.length?
+expenses.map((v,i)=>`<div class="entry">Expense ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>';
+
+document.getElementById('stockList').innerHTML=stock.length?
+stock.map(p=>`<div class="entry">${escapeHTML(p.name)}<strong style="float:right">${p.qty} units</strong></div>`).join(''):'<div class="empty">No products added yet.</div>';
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+  </html>
+  

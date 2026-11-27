@@ -38,7 +38,19 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <h2 style="color:white">Your business, in flow.</h2>
 <p>Manage your business from one place.</p>
 </header>
+<section id="auth" class="section active">
+  <div class="card">
+    <h2>Welcome to MTAAFLOW</h2>
+    <p>Sign in or create your business account.</p>
 
+    <input id="authEmail" type="email" placeholder="Email address">
+    <input id="authPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="registerUser()">Create Account</button>
+    <button class="action" onclick="loginUser()">Login</button>
+    <p id="authMessage"></p>
+  </div>
+</section>
 <main>
 <nav>
 <button class="active" onclick="show('home',this)">Overview</button>
@@ -175,6 +187,34 @@ function escapeHTML(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 render();
+    async function registerUser() {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMessage');
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: 'https://devisomondi3157-oss.github.io/mtaaflow/'
+    }
+  });
+
+  msg.textContent = error ? error.message : 'Registration successful! Check your email.';
+}
+
+async function loginUser() {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMessage');
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  msg.textContent = error ? error.message : 'Login successful!';
+}
 </script>
 </body>
   </html>

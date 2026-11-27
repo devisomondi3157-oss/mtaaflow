@@ -96,8 +96,15 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 </main>
 
 <footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+const SUPABASE_URL = "https://ufqkwgvfvmsnynzgqjap.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcWt3Z3Zmdm1zbnluemdxamFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTI2MDksImV4cCI6MjExMTI4ODYwOX0.-LKK6tKNPXpRhuAruxJnJ5It9asQC6lC9Geb0WsJsqk";
 
-<script>
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 let sales=JSON.parse(localStorage.getItem('mfSales')||'[]');
 let stock=JSON.parse(localStorage.getItem('mfStock')||'[]');
 let expenses=JSON.parse(localStorage.getItem('mfExpenses')||'[]');
@@ -169,7 +176,6 @@ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',
 }
 render();
 </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body>
   </html>
   

@@ -216,6 +216,7 @@ async function loginUser() {
   msg.textContent = error ? error.message : 'Login successful!';
 if (!error) {
   document.getElementById('auth').classList.remove('active');
+  document.getElementById('auth').style.display = 'none';
   document.getElementById('home').classList.add('active');
 }  
 </script>

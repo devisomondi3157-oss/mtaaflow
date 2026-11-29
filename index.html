@@ -132,6 +132,9 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
     <h2>Business Settings</h2>
     <div class="card">
   <h3>Your Existing Workspace</h3>
+      <select id="businessSelector" onchange="switchBusiness()">
+  <option value="">Select a business</option>
+      </select>
   <p id="existingBusinessName">Loading workspace...</p>
     </div>
     <p>Manage your MTAAFLOW business workspaces.</p>
@@ -398,6 +401,15 @@ async function showBusinessSettings() {
   display.textContent = names.length
     ? names.join(', ')
     : 'No workspace found.';
+  const selector = document.getElementById('businessSelector');
+selector.innerHTML = '<option value="">Select a business</option>';
+
+businesses.forEach(business => {
+  const option = document.createElement('option');
+  option.value = business.id;
+  option.textContent = business.business_name;
+  selector.appendChild(option);
+});
 }
 
 function showDashboard() {
@@ -458,7 +470,18 @@ async function createAnotherBusiness() {
   document.getElementById('newBusinessName').value = '';
   document.getElementById('newBusinessType').value = '';
     }
-    
+    function switchBusiness() {
+  const selector = document.getElementById('businessSelector');
+  const businessId = selector.value;
+
+  if (!businessId) {
+    return;
+  }
+
+  localStorage.setItem('mfActiveBusiness', businessId);
+
+  alert('Business selected successfully!');
+    }
 </script>
 </body>
   </html>

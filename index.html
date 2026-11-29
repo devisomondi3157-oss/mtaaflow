@@ -282,7 +282,7 @@ async function loginUser() {
     })
     .select()
     .single();
-async function createBusiness() {
+      async function createBusiness() {
   const name = document.getElementById('businessName').value.trim();
   const type = document.getElementById('businessType').value.trim();
   const msg = document.getElementById('businessMessage');
@@ -292,7 +292,7 @@ async function createBusiness() {
     return;
   }
 
-  msg.textContent = 'Creating workspace...';
+  msg.textContent = 'Checking your account...';
 
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
@@ -301,6 +301,30 @@ async function createBusiness() {
     msg.textContent = 'Please log in again.';
     return;
   }
+
+  msg.textContent = 'Checking existing workspace...';
+
+  const { data: existing, error: checkError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id, business_name')
+      .eq('owner_id', userData.user.id)
+      .eq('business_name', name);
+
+  if (checkError) {
+    msg.textContent = checkError.message;
+    return;
+  }
+
+  if (existing.length > 0) {
+    msg.textContent = 'This workspace already exists. Opening dashboard...';
+    document.getElementById('businessSetup').classList.remove('active');
+    document.getElementById('home').classList.add('active');
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  msg.textContent = 'Creating workspace...';
 
   const { error } = await supabaseClient
     .from('businesses')
@@ -315,12 +339,12 @@ async function createBusiness() {
     return;
   }
 
+  msg.textContent = 'Workspace created successfully!';
+
   document.getElementById('businessSetup').classList.remove('active');
   document.getElementById('home').classList.add('active');
-
-  msg.textContent = 'Business workspace created successfully!';
-}
-    }
+  window.scrollTo(0, 0);
+      }
 </script>
 </body>
   </html>

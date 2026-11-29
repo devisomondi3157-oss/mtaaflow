@@ -226,12 +226,18 @@ function escapeHTML(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 render();
-    async function registerUser() {
-  const email = document.getElementById('authEmail').value;
+    
+async function registerUser() {
+  const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
 
-  const { data, error } = await supabaseClient.auth.signUp({
+  if (!email || !password) {
+    msg.textContent = 'Enter your email and password.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signUp({
     email,
     password,
     options: {
@@ -239,25 +245,40 @@ render();
     }
   });
 
-  msg.textContent = error ? error.message : 'Registration successful! Check your email.';
+  msg.textContent = error
+    ? error.message
+    : 'Registration successful! Check your email.';
 }
 
 async function loginUser() {
-  const email = document.getElementById('authEmail').value;
+  const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value;
   const msg = document.getElementById('authMessage');
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
+  if (!email || !password) {
+    msg.textContent = 'Enter your email and password.';
+    return;
+  }
+
+  msg.textContent = 'Logging in...';
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
     email,
     password
   });
 
-  msg.textContent = error ? error.message : 'Login successful!';
-  if (!error) {
-  document.getElementById('auth').classList.remove('active');
-  document.getElementById('auth').style.display = 'none';
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
 
-  const { data: userData } = await supabaseClient.auth.getUser();
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Could not verify your account. Please log in again.';
+    return;
+  }
 
   const { data: businesses, error: businessError } =
     await supabaseClient
@@ -270,6 +291,9 @@ async function loginUser() {
     return;
   }
 
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('auth').classList.remove('active');
+
   document.getElementById('home').classList.remove('active');
   document.getElementById('businessSetup').classList.remove('active');
 
@@ -280,30 +304,9 @@ async function loginUser() {
   }
 
   window.scrollTo(0, 0);
-  }
 }
-    async function createBusiness() {
-  const name = document.getElementById('businessName').value.trim();
-  const type = document.getElementById('businessType').value.trim();
-  const msg = document.getElementById('businessMessage');
 
-  const { data: userData } = await supabaseClient.auth.getUser();
-
-  if (!userData.user) {
-    msg.textContent = 'Please log in first.';
-    return;
-  }
-
-  const { data, error } = await supabaseClient
-    .from('businesses')
-    .insert({
-      owner_id: userData.user.id,
-      business_name: name,
-      business_type: type
-    })
-    .select()
-    .single();
-      async function createBusiness() {
+async function createBusiness() {
   const name = document.getElementById('businessName').value.trim();
   const type = document.getElementById('businessType').value.trim();
   const msg = document.getElementById('businessMessage');
@@ -313,8 +316,6 @@ async function loginUser() {
     return;
   }
 
-  msg.textContent = 'Checking your account...';
-
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
 
@@ -323,12 +324,10 @@ async function loginUser() {
     return;
   }
 
-  msg.textContent = 'Checking existing workspace...';
-
   const { data: existing, error: checkError } =
     await supabaseClient
       .from('businesses')
-      .select('id, business_name')
+      .select('id')
       .eq('owner_id', userData.user.id)
       .eq('business_name', name);
 
@@ -338,14 +337,9 @@ async function loginUser() {
   }
 
   if (existing.length > 0) {
-    msg.textContent = 'This workspace already exists. Opening dashboard...';
-    document.getElementById('businessSetup').classList.remove('active');
-    document.getElementById('home').classList.add('active');
-    window.scrollTo(0, 0);
+    msg.textContent = 'This workspace already exists.';
     return;
   }
-
-  msg.textContent = 'Creating workspace...';
 
   const { error } = await supabaseClient
     .from('businesses')
@@ -361,12 +355,12 @@ async function loginUser() {
   }
 
   msg.textContent = 'Workspace created successfully!';
-
   document.getElementById('businessSetup').classList.remove('active');
   document.getElementById('home').classList.add('active');
   window.scrollTo(0, 0);
-      }
-      function showBusinessSettings() {
+}
+
+function showBusinessSettings() {
   document.getElementById('home').classList.remove('active');
   document.getElementById('businessSettings').classList.add('active');
   window.scrollTo(0, 0);
@@ -387,8 +381,6 @@ async function createAnotherBusiness() {
     msg.textContent = 'Please enter a business name.';
     return;
   }
-
-  msg.textContent = 'Checking account...';
 
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
@@ -431,7 +423,8 @@ async function createAnotherBusiness() {
   msg.textContent = 'Business added successfully!';
   document.getElementById('newBusinessName').value = '';
   document.getElementById('newBusinessType').value = '';
-      }
+    }
+    
 </script>
 </body>
   </html>

@@ -51,6 +51,24 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
     <p id="authMessage"></p>
   </div>
 </section>
+  <section id="businessSetup" class="section">
+  <div class="card">
+    <h2>Create Your Business Workspace</h2>
+    <p>Set up your business to get started.</p>
+
+    <input id="businessName" type="text"
+      placeholder="Business name">
+
+    <input id="businessType" type="text"
+      placeholder="Business type">
+
+    <button class="action" onclick="createBusiness()">
+      Create Workspace
+    </button>
+
+    <p id="businessMessage"></p>
+  </div>
+  </section>
 <main>
 <nav>
 <button class="active" onclick="show('home',this)">Overview</button>
@@ -220,6 +238,32 @@ if (!error) {
   document.getElementById('home').classList.add('active');
 }  
 }
+    async function createBusiness() {
+  const name = document.getElementById('businessName').value.trim();
+  const type = document.getElementById('businessType').value.trim();
+  const msg = document.getElementById('businessMessage');
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+
+  if (!userData.user) {
+    msg.textContent = 'Please log in first.';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('businesses')
+    .insert({
+      owner_id: userData.user.id,
+      business_name: name,
+      business_type: type
+    })
+    .select()
+    .single();
+
+  msg.textContent = error
+    ? error.message
+    : 'Business workspace created successfully!';
+    }
 </script>
 </body>
   </html>

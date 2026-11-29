@@ -235,7 +235,9 @@ async function loginUser() {
 if (!error) {
   document.getElementById('auth').classList.remove('active');
   document.getElementById('auth').style.display = 'none';
-  document.getElementById('home').classList.add('active');
+  document.getElementById('auth').classList.remove('active');
+document.getElementById('home').classList.remove('active');
+document.getElementById('businessSetup').classList.add('active');
 }  
 }
     async function createBusiness() {

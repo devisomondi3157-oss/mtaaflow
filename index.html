@@ -79,6 +79,9 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 
 <section id="home" class="section active">
 <h2>Business Dashboard</h2>
+  <button class="action" onclick="showBusinessSettings()">
+  Business Settings
+  </button>
 <div class="grid">
 <div class="card"><small>Total Sales</small><div class="number green" id="totalSales">KES 0</div></div>
 <div class="card"><small>Total Expenses</small><div class="number" id="totalExpenses">KES 0</div></div>
@@ -124,7 +127,25 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <div class="card"><h3>Recent Expenses</h3><div id="expenseList"></div></div>
 </section>
 </main>
+<section id="businessSettings" class="section">
+  <div class="card">
+    <h2>Business Settings</h2>
+    <p>Manage your MTAAFLOW business workspaces.</p>
 
+    <input id="newBusinessName" type="text" placeholder="New business name">
+    <input id="newBusinessType" type="text" placeholder="Business type">
+
+    <button class="action" onclick="createAnotherBusiness()">
+      Add Business
+    </button>
+
+    <button class="action" onclick="showDashboard()">
+      Back to Dashboard
+    </button>
+
+    <p id="settingsMessage"></p>
+  </div>
+</section>
 <footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -344,6 +365,72 @@ async function loginUser() {
   document.getElementById('businessSetup').classList.remove('active');
   document.getElementById('home').classList.add('active');
   window.scrollTo(0, 0);
+      }
+      function showBusinessSettings() {
+  document.getElementById('home').classList.remove('active');
+  document.getElementById('businessSettings').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showDashboard() {
+  document.getElementById('businessSettings').classList.remove('active');
+  document.getElementById('home').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+async function createAnotherBusiness() {
+  const name = document.getElementById('newBusinessName').value.trim();
+  const type = document.getElementById('newBusinessType').value.trim();
+  const msg = document.getElementById('settingsMessage');
+
+  if (!name) {
+    msg.textContent = 'Please enter a business name.';
+    return;
+  }
+
+  msg.textContent = 'Checking account...';
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: existing, error: checkError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id')
+      .eq('owner_id', userData.user.id)
+      .eq('business_name', name);
+
+  if (checkError) {
+    msg.textContent = checkError.message;
+    return;
+  }
+
+  if (existing.length > 0) {
+    msg.textContent = 'This business already exists.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('businesses')
+    .insert({
+      owner_id: userData.user.id,
+      business_name: name,
+      business_type: type
+    });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  msg.textContent = 'Business added successfully!';
+  document.getElementById('newBusinessName').value = '';
+  document.getElementById('newBusinessType').value = '';
       }
 </script>
 </body>

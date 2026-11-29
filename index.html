@@ -261,10 +261,44 @@ document.getElementById('businessSetup').classList.add('active');
     })
     .select()
     .single();
+async function createBusiness() {
+  const name = document.getElementById('businessName').value.trim();
+  const type = document.getElementById('businessType').value.trim();
+  const msg = document.getElementById('businessMessage');
 
-  msg.textContent = error
-    ? error.message
-    : 'Business workspace created successfully!';
+  if (!name) {
+    msg.textContent = 'Please enter your business name.';
+    return;
+  }
+
+  msg.textContent = 'Creating workspace...';
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('businesses')
+    .insert({
+      owner_id: userData.user.id,
+      business_name: name,
+      business_type: type
+    });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  document.getElementById('businessSetup').classList.remove('active');
+  document.getElementById('home').classList.add('active');
+
+  msg.textContent = 'Business workspace created successfully!';
+}
     }
 </script>
 </body>

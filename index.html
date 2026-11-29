@@ -232,14 +232,34 @@ async function loginUser() {
   });
 
   msg.textContent = error ? error.message : 'Login successful!';
-if (!error) {
+  if (!error) {
   document.getElementById('auth').classList.remove('active');
   document.getElementById('auth').style.display = 'none';
-  document.getElementById('auth').classList.remove('active');
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+
+  const { data: businesses, error: businessError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id')
+      .eq('owner_id', userData.user.id);
+
+  if (businessError) {
+    msg.textContent = businessError.message;
+    return;
+  }
+
+  document.getElementById('home').classList.remove('active');
   document.getElementById('businessSetup').classList.remove('active');
-document.getElementById('home').classList.add('active');
+
+  if (businesses.length > 0) {
+    document.getElementById('home').classList.add('active');
+  } else {
+    document.getElementById('businessSetup').classList.add('active');
+  }
+
   window.scrollTo(0, 0);
-}  
+  }
 }
     async function createBusiness() {
   const name = document.getElementById('businessName').value.trim();

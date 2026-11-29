@@ -130,6 +130,10 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <section id="businessSettings" class="section">
   <div class="card">
     <h2>Business Settings</h2>
+    <div class="card">
+  <h3>Your Existing Workspace</h3>
+  <p id="existingBusinessName">Loading workspace...</p>
+    </div>
     <p>Manage your MTAAFLOW business workspaces.</p>
 
     <input id="newBusinessName" type="text" placeholder="New business name">
@@ -360,10 +364,40 @@ async function createBusiness() {
   window.scrollTo(0, 0);
 }
 
-function showBusinessSettings() {
+async function showBusinessSettings() {
   document.getElementById('home').classList.remove('active');
   document.getElementById('businessSettings').classList.add('active');
   window.scrollTo(0, 0);
+
+  const display = document.getElementById('existingBusinessName');
+  display.textContent = 'Loading workspace...';
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    display.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: businesses, error } = await supabaseClient
+    .from('businesses')
+    .select('business_name')
+    .eq('owner_id', userData.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    display.textContent = 'Could not load workspace: ' + error.message;
+    return;
+  }
+
+  const names = [...new Set(
+    (businesses || []).map(b => b.business_name)
+  )];
+
+  display.textContent = names.length
+    ? names.join(', ')
+    : 'No workspace found.';
 }
 
 function showDashboard() {

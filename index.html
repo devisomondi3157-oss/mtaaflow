@@ -224,7 +224,7 @@ async function addSale(){
                      }
 async function loadSales() {
   const businessId = localStorage.getItem('mfActiveBusiness');
-console.log('Active business:', businessId);
+alert('Active business ID: ' + businessId);
   if (!businessId) {
     alert('Please select your business first.');
     return;

@@ -239,6 +239,7 @@ async function addStock(){
   document.getElementById('productQty').value = '';
 
   alert('Product saved successfully!');
+await loadStock();
 }
 async function loadStock() {
   const businessId = localStorage.getItem('mfActiveBusiness');

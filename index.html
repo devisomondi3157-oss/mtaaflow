@@ -439,7 +439,7 @@ async function showBusinessSettings() {
 
   const { data: businesses, error } = await supabaseClient
     .from('businesses')
-    .select('business_name')
+    .select('id, business_name')
     .eq('owner_id', userData.user.id)
     .order('created_at', { ascending: false });
 

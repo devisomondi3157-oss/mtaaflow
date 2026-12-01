@@ -397,6 +397,62 @@ async function loadStock() {
   await loadExpenses();
   await loadStock();
     }
+    async function addCustomer() {
+  const name = document.getElementById('customerName').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!name) {
+    alert('Enter customer name');
+    return;
+  }
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('customers')
+    .insert({
+      business_id: businessId,
+      customer_name: name,
+      phone: phone
+    });
+
+  if (error) {
+    alert('Could not save customer: ' + error.message);
+    return;
+  }
+
+  document.getElementById('customerName').value = '';
+  document.getElementById('customerPhone').value = '';
+  alert('Customer saved successfully!');
+  await loadCustomers();
+    }
+    async function loadCustomers() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('customers')
+    .select('customer_name, phone')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('Could not load customers: ' + error.message);
+    return;
+  }
+
+  document.getElementById('customersList').innerHTML = data.length
+    ? data.map(c => `<div class="entry">${escapeHTML(c.customer_name)}<strong style="float:right">${escapeHTML(c.phone || '')}</strong></div>`).join('')
+    : '<div class="empty">No customers added yet.</div>';
+    }
 function render(){
 let totalS=sales.reduce((a,b)=>a+b,0);
 let totalE=expenses.reduce((a,b)=>a+b,0);

@@ -127,6 +127,26 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 </div>
 <div class="card"><h3>Recent Expenses</h3><div id="expenseList"></div></div>
 </section>
+  <section id="customers" class="section">
+  <h2>Customer Management</h2>
+
+  <div class="card">
+    <label>Customer name</label>
+    <input id="customerName" placeholder="Enter customer name">
+
+    <label>Phone number</label>
+    <input id="customerPhone" placeholder="Enter phone number">
+
+    <button class="action" onclick="addCustomer()">
+      Add Customer
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Your Customers</h3>
+    <div id="customersList"></div>
+  </div>
+  </section>
 </main>
 <section id="businessSettings" class="section">
   <div class="card">
@@ -199,6 +219,9 @@ function show(id,btn){
 
   if (id === 'home') {
     loadDashboard();
+  }
+  if (id === 'customers') {
+  loadCustomers();
   }
 }
 

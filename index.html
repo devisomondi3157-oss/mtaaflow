@@ -462,7 +462,18 @@ businesses.forEach(business => {
   const option = document.createElement('option');
   option.value = business.id;
   option.textContent = business.business_name;
-  selector.appendChild(option);
+    selector.appendChild(option);
+});
+
+const activeBusiness =
+  businesses.find(b => b.id === localStorage.getItem('mfActiveBusiness'))
+  || businesses[0];
+
+if (activeBusiness) {
+  selector.value = activeBusiness.id;
+  localStorage.setItem('mfActiveBusiness', activeBusiness.id);
+}
+}
 });
 }
 

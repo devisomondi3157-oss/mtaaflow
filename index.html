@@ -190,6 +190,9 @@ function show(id,btn){
 if (id === 'sales') {
   loadSales();
 }  
+if (id === 'expenses') {
+  loadExpenses();
+}
 }
 
 async function addSale(){
@@ -244,14 +247,60 @@ alert('Active business ID: ' + businessId);
   sales = (data || []).map(sale => Number(sale.amount));
   render();
     }
-function addExpense(){
-let v=Number(document.getElementById('expenseAmount').value);
-if(v<=0||!Number.isFinite(v)){alert('Enter a valid amount');return;}
-expenses.push(v);
-document.getElementById('expenseAmount').value='';
-save();
-}
+async function addExpense(){
+  const v = Number(document.getElementById('expenseAmount').value);
+  const businessId = localStorage.getItem('mfActiveBusiness');
 
+  if (v <= 0 || !Number.isFinite(v)) {
+    alert('Enter a valid amount');
+    return;
+  }
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('expenses')
+    .insert({
+      business_id: businessId,
+      description: 'Business expense',
+      category: 'General',
+      amount: v,
+      currency: 'KES'
+    });
+
+  if (error) {
+    alert('Could not save expense: ' + error.message);
+    return;
+  }
+
+  document.getElementById('expenseAmount').value = '';
+  alert('Expense saved successfully!');
+}
+async function loadExpenses() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('expenses')
+    .select('amount')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('Could not load expenses: ' + error.message);
+    return;
+  }
+
+  expenses = (data || []).map(expense => Number(expense.amount));
+  render();
+}
 async function addStock(){
   const name = document.getElementById('productName').value.trim();
   const qty = Number(document.getElementById('productQty').value);

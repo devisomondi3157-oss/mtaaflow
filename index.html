@@ -179,10 +179,14 @@ return 'KES '+Number(n).toLocaleString('en-KE');
 }
 
 function show(id,btn){
-document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (id === 'inventory') {
+    loadStock();
+  }
 }
 
 function addSale(){
@@ -201,16 +205,66 @@ document.getElementById('expenseAmount').value='';
 save();
 }
 
-function addStock(){
-let name=document.getElementById('productName').value.trim();
-let qty=Number(document.getElementById('productQty').value);
-if(!name||!Number.isInteger(qty)||qty<0){alert('Enter a product and valid quantity');return;}
-stock.push({name,qty});
-document.getElementById('productName').value='';
-document.getElementById('productQty').value='';
-save();
-}
+async function addStock(){
+  const name = document.getElementById('productName').value.trim();
+  const qty = Number(document.getElementById('productQty').value);
 
+  if (!name || !Number.isInteger(qty) || qty < 0) {
+    alert('Enter a product and valid quantity');
+    return;
+  }
+
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('products')
+    .insert({
+      business_id: businessId,
+      name: name,
+      quantity: qty,
+      unit_price: 0
+    });
+
+  if (error) {
+    alert('Could not save product: ' + error.message);
+    return;
+  }
+
+  document.getElementById('productName').value = '';
+  document.getElementById('productQty').value = '';
+
+  alert('Product saved successfully!');
+}
+async function loadStock() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('*')
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not load products: ' + error.message);
+    return;
+  }
+
+  stock = (data || []).map(product => ({
+    name: product.name,
+    qty: product.quantity
+  }));
+
+  render();
+  }
 function render(){
 let totalS=sales.reduce((a,b)=>a+b,0);
 let totalE=expenses.reduce((a,b)=>a+b,0);

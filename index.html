@@ -187,12 +187,18 @@ function show(id,btn){
   if (id === 'stock') {
     loadStock();
   }
-if (id === 'sales') {
-  loadSales();
-}  
-if (id === 'expenses') {
-  loadExpenses();
-}
+
+  if (id === 'sales') {
+    loadSales();
+  }
+
+  if (id === 'expenses') {
+    loadExpenses();
+  }
+
+  if (id === 'home') {
+    loadDashboard();
+  }
 }
 
 async function addSale(){
@@ -362,6 +368,11 @@ async function loadStock() {
 
   render();
   }
+    async function loadDashboard() {
+  await loadSales();
+  await loadExpenses();
+  await loadStock();
+    }
 function render(){
 let totalS=sales.reduce((a,b)=>a+b,0);
 let totalE=expenses.reduce((a,b)=>a+b,0);

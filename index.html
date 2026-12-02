@@ -503,7 +503,8 @@ if (statementsDiv && !purchaseError) {
         <strong>${escapeHTML(customer.customer_name)} — Statement</strong>
         ${transactions.length
           ? transactions.map(sale => `
-              <p>Purchase: ${money(Number(sale.amount))}</p>
+              <p>Date: ${new Date(sale.created_at).toLocaleDateString()}</p>
+<p>Purchase: ${money(Number(sale.amount))}</p>
             `).join('')
           : '<p>No purchases recorded.</p>'
         }

@@ -490,7 +490,27 @@ if (summaryDiv) {
     .from('sales')
     .select('customer_id, amount')
     .eq('business_id', businessId);
+const statementsDiv = document.getElementById('customerStatements');
 
+if (statementsDiv && !purchaseError) {
+  statementsDiv.innerHTML = data.map(customer => {
+    const transactions = (purchases || []).filter(
+      sale => sale.customer_id === customer.id
+    );
+
+    return `
+      <div class="entry">
+        <strong>${escapeHTML(customer.customer_name)} — Statement</strong>
+        ${transactions.length
+          ? transactions.map(sale => `
+              <p>Purchase: ${money(Number(sale.amount))}</p>
+            `).join('')
+          : '<p>No purchases recorded.</p>'
+        }
+      </div>
+    `;
+  }).join('');
+}
   if (purchaseError) {
     summaryDiv.textContent = 'Could not load purchase summary.';
   } else {

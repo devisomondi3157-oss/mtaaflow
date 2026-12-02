@@ -452,7 +452,18 @@ async function loadStock() {
     alert('Could not load customers: ' + error.message);
     return;
   }
+const saleCustomer = document.getElementById('saleCustomer');
 
+if (saleCustomer) {
+  saleCustomer.innerHTML = '<option value="">Walk-in customer</option>';
+
+  data.forEach(customer => {
+    const option = document.createElement('option');
+    option.value = customer.id;
+    option.textContent = customer.customer_name;
+    saleCustomer.appendChild(option);
+  });
+    }
   document.getElementById('customersList').innerHTML = data.length
     ? data.map(c => `
       <div class="entry">

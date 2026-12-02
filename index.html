@@ -430,7 +430,7 @@ async function loadStock() {
   alert('Customer saved successfully!');
   await loadCustomers();
     }
-    async function loadCustomers() {
+  async function loadCustomers() {
   const businessId = localStorage.getItem('mfActiveBusiness');
 
   if (!businessId) {
@@ -440,7 +440,7 @@ async function loadStock() {
 
   const { data, error } = await supabaseClient
     .from('customers')
-    .select('customer_name, phone')
+    .select('id, customer_name, phone')
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
 
@@ -450,8 +450,56 @@ async function loadStock() {
   }
 
   document.getElementById('customersList').innerHTML = data.length
-    ? data.map(c => `<div class="entry">${escapeHTML(c.customer_name)}<strong style="float:right">${escapeHTML(c.phone || '')}</strong></div>`).join('')
+    ? data.map(c => `
+      <div class="entry">
+        <strong>${escapeHTML(c.customer_name)}</strong>
+        <p>${escapeHTML(c.phone || '')}</p>
+        <button onclick="editCustomer('${c.id}')">Edit</button>
+        <button onclick="deleteCustomer('${c.id}')">Delete</button>
+      </div>
+    `).join('')
     : '<div class="empty">No customers added yet.</div>';
+  }
+    async function editCustomer(id) {
+  const newName = prompt('Enter the updated customer name:');
+  if (!newName || !newName.trim()) return;
+
+  const newPhone = prompt('Enter the updated phone number:');
+  if (newPhone === null) return;
+
+  const { error } = await supabaseClient
+    .from('customers')
+    .update({
+      customer_name: newName.trim(),
+      phone: newPhone.trim()
+    })
+    .eq('id', id);
+
+  if (error) {
+    alert('Could not update customer: ' + error.message);
+    return;
+  }
+
+  alert('Customer updated successfully!');
+  await loadCustomers();
+    }
+    async function deleteCustomer(id) {
+  if (!confirm('Are you sure you want to delete this customer?')) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('customers')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    alert('Could not delete customer: ' + error.message);
+    return;
+  }
+
+  alert('Customer deleted successfully!');
+  await loadCustomers();
     }
 function render(){
 let totalS=sales.reduce((a,b)=>a+b,0);

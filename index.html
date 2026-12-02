@@ -563,6 +563,10 @@ if (summaryDiv) {
     .from('sales')
     .select('customer_id, amount, created_at')
     .eq('business_id', businessId);
+  const { data: payments, error: paymentError } = await supabaseClient
+  .from('customer_payments')
+  .select('customer_id, amount')
+  .eq('business_id', businessId);
 const statementsDiv = document.getElementById('customerStatements');
 
 if (statementsDiv && !purchaseError) {
@@ -596,12 +600,22 @@ if (statementsDiv && !purchaseError) {
       const totalSpent = customerSales.reduce(
         (total, sale) => total + Number(sale.amount), 0
       );
+const customerPayments = (payments || []).filter(
+  payment => payment.customer_id === customer.id
+);
 
+const totalPaid = customerPayments.reduce(
+  (total, payment) => total + Number(payment.amount), 0
+);
+
+const balance = totalSpent - totalPaid;
       return `
         <div class="entry">
           <strong>${escapeHTML(customer.customer_name)}</strong>
           <p>Total purchases: ${customerSales.length}</p>
           <p>Total spent: ${money(totalSpent)}</p>
+          <p>Total paid: ${money(totalPaid)}</p>
+<p>Outstanding balance: ${money(balance)}</p>
         </div>
       `;
     }).join('');

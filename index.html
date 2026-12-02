@@ -473,6 +473,46 @@ async function loadStock() {
   alert('Customer saved successfully!');
   await loadCustomers();
     }
+async function addCustomerPayment() {
+  const customerId = document.getElementById('paymentCustomer').value;
+  const amount = Number(document.getElementById('paymentAmount').value);
+  const method = document.getElementById('paymentMethod').value;
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!customerId) {
+    alert('Please select a customer.');
+    return;
+  }
+
+  if (amount <= 0 || !Number.isFinite(amount)) {
+    alert('Enter a valid payment amount.');
+    return;
+  }
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('customer_payments')
+    .insert({
+      business_id: businessId,
+      customer_id: customerId,
+      amount: amount,
+      payment_method: method
+    });
+
+  if (error) {
+    alert('Could not record payment: ' + error.message);
+    return;
+  }
+
+  document.getElementById('paymentAmount').value = '';
+  alert('Customer payment recorded successfully!');
+  await loadCustomers();
+}
+                                       
   async function loadCustomers() {
   const businessId = localStorage.getItem('mfActiveBusiness');
 
@@ -503,6 +543,18 @@ if (saleCustomer) {
     saleCustomer.appendChild(option);
   });
     }
+    const paymentCustomer = document.getElementById('paymentCustomer');
+
+if (paymentCustomer) {
+  paymentCustomer.innerHTML = '<option value="">Select customer</option>';
+
+  data.forEach(customer => {
+    const option = document.createElement('option');
+    option.value = customer.id;
+    option.textContent = customer.customer_name;
+    paymentCustomer.appendChild(option);
+  });
+}
     const summaryDiv = document.getElementById('customerSummary');
 
 if (summaryDiv) {

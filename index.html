@@ -660,7 +660,7 @@ async function loadCustomerPayments() {
         </div>
       `).join('')
     : '<div class="empty">No customer payments recorded yet.</div>';
-  
+    }
     async function editCustomer(id) {
   const newName = prompt('Enter the updated customer name:');
   if (!newName || !newName.trim()) return;

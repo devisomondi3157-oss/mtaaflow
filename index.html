@@ -150,6 +150,26 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
     <h3>Your Customers</h3>
     <div id="customersList"></div>
     <div id="customerStatements"></div>
+    <div class="card">
+  <h3>Record Customer Payment</h3>
+
+  <label>Select customer</label>
+  <select id="paymentCustomer">
+    <option value="">Select customer</option>
+  </select>
+
+  <label>Payment amount (KES)</label>
+  <input type="number" id="paymentAmount" placeholder="Enter payment amount">
+
+  <label>Payment method</label>
+  <select id="paymentMethod">
+    <option value="Cash">Cash</option>
+    <option value="M-Pesa">M-Pesa</option>
+    <option value="Bank Transfer">Bank Transfer</option>
+  </select>
+
+  <button class="action" onclick="addCustomerPayment()">Record Payment</button>
+    </div>
   </div>
     <div class="card">
   <h3>Customer Account Summary</h3>

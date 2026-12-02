@@ -482,6 +482,36 @@ if (saleCustomer) {
     saleCustomer.appendChild(option);
   });
     }
+    const summaryDiv = document.getElementById('customerSummary');
+
+if (summaryDiv) {
+  const { data: purchases, error: purchaseError } = await supabaseClient
+    .from('sales')
+    .select('customer_id, amount')
+    .eq('business_id', businessId);
+
+  if (purchaseError) {
+    summaryDiv.textContent = 'Could not load purchase summary.';
+  } else {
+    summaryDiv.innerHTML = data.map(customer => {
+      const customerSales = (purchases || []).filter(
+        sale => sale.customer_id === customer.id
+      );
+
+      const totalSpent = customerSales.reduce(
+        (total, sale) => total + Number(sale.amount), 0
+      );
+
+      return `
+        <div class="entry">
+          <strong>${escapeHTML(customer.customer_name)}</strong>
+          <p>Total purchases: ${customerSales.length}</p>
+          <p>Total spent: ${money(totalSpent)}</p>
+        </div>
+      `;
+    }).join('');
+  }
+}
   document.getElementById('customersList').innerHTML = data.length
     ? data.map(c => `
       <div class="entry">

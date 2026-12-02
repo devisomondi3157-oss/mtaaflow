@@ -266,7 +266,7 @@ async function addSale(){
                      }
 async function loadSales() {
   const businessId = localStorage.getItem('mfActiveBusiness');
-alert('Active business ID: ' + businessId);
+
   if (!businessId) {
     alert('Please select your business first.');
     return;
@@ -274,7 +274,7 @@ alert('Active business ID: ' + businessId);
 
   const { data, error } = await supabaseClient
     .from('sales')
-    .select('amount')
+    .select('amount, customer_id, customers(customer_name)')
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
 
@@ -284,8 +284,17 @@ alert('Active business ID: ' + businessId);
   }
 
   sales = (data || []).map(sale => Number(sale.amount));
+
   render();
-    }
+
+  document.getElementById('salesList').innerHTML = (data || []).map((sale, i) => `
+    <div class="entry">
+      <strong>${sale.customers?.customer_name || 'Walk-in customer'}</strong>
+      <p>Sale ${i + 1}</p>
+      <strong>${money(Number(sale.amount))}</strong>
+    </div>
+  `).join('');
+}
 async function addExpense(){
   const v = Number(document.getElementById('expenseAmount').value);
   const businessId = localStorage.getItem('mfActiveBusiness');

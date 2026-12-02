@@ -245,11 +245,12 @@ async function addSale(){
 
   const { error } = await supabaseClient
     .from('sales')
-    .insert({
-      business_id: businessId,
-      amount: v,
-      currency: 'KES'
-    });
+.insert({
+  business_id: businessId,
+  customer_id: document.getElementById('saleCustomer').value || null,
+  amount: v,
+  currency: 'KES'
+});  
 
   if (error) {
     alert('Could not save sale: ' + error.message);

@@ -488,7 +488,7 @@ if (saleCustomer) {
 if (summaryDiv) {
   const { data: purchases, error: purchaseError } = await supabaseClient
     .from('sales')
-    .select('customer_id, amount')
+    .select('customer_id, amount, created_at')
     .eq('business_id', businessId);
 const statementsDiv = document.getElementById('customerStatements');
 

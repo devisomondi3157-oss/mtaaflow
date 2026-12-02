@@ -150,6 +150,7 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
     <h3>Your Customers</h3>
     <div id="customersList"></div>
     <div id="customerStatements"></div>
+    <div id="customerPaymentHistory"></div>
     <div class="card">
   <h3>Record Customer Payment</h3>
 
@@ -616,7 +617,36 @@ if (statementsDiv && !purchaseError) {
       </div>
     `).join('')
     : '<div class="empty">No customers added yet.</div>';
+    await loadCustomerPayments();
   }
+async function loadCustomerPayments() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  const historyDiv = document.getElementById('customerPaymentHistory');
+
+  if (!businessId || !historyDiv) return;
+
+  const { data, error } = await supabaseClient
+    .from('customer_payments')
+    .select('amount, payment_method, created_at, customers(customer_name)')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    historyDiv.textContent = 'Could not load payment history: ' + error.message;
+    return;
+  }
+
+  historyDiv.innerHTML = data.length
+    ? data.map(payment => `
+        <div class="entry">
+          <strong>${escapeHTML(payment.customers?.customer_name || 'Customer')}</strong>
+          <p>Paid: ${money(Number(payment.amount))}</p>
+          <p>Method: ${escapeHTML(payment.payment_method || 'Cash')}</p>
+          <p>Date: ${new Date(payment.created_at).toLocaleDateString()}</p>
+        </div>
+      `).join('')
+    : '<div class="empty">No customer payments recorded yet.</div>';
+  
     async function editCustomer(id) {
   const newName = prompt('Enter the updated customer name:');
   if (!newName || !newName.trim()) return;

@@ -275,6 +275,7 @@ async function addSale(){
   const v = Number(document.getElementById('saleAmount').value);
   const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
 const paymentStatus = document.getElementById('salePaymentStatus').value;
+  const dueDate = document.getElementById('saleDueDate').value;
   const businessId = localStorage.getItem('mfActiveBusiness');
 
   if (v <= 0 || !Number.isFinite(v)) {
@@ -309,6 +310,7 @@ if (
   amount: v,
   payment_status: paymentStatus,
 amount_paid: amountPaid,
+  due_date: dueDate || null,
   currency: 'KES'
 });  
 
@@ -319,6 +321,7 @@ amount_paid: amountPaid,
 
   document.getElementById('saleAmount').value = '';
     document.getElementById('saleAmountPaid').value = '';
+  document.getElementById('saleDueDate').value = '';
   alert('Sale saved successfully!');
                      }
 async function loadSales() {

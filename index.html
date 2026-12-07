@@ -285,6 +285,7 @@ async function addSale(){
   business_id: businessId,
   customer_id: document.getElementById('saleCustomer').value || null,
   amount: v,
+  payment_status: document.getElementById('salePaymentStatus').value,
   currency: 'KES'
 });  
 
@@ -306,7 +307,7 @@ async function loadSales() {
 
   const { data, error } = await supabaseClient
     .from('sales')
-    .select('amount, customer_id, customers(customer_name)')
+    .select('amount, payment_status, customer_id, customers(customer_name)')
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
 
@@ -322,6 +323,7 @@ async function loadSales() {
   document.getElementById('salesList').innerHTML = (data || []).map((sale, i) => `
     <div class="entry">
       <strong>${sale.customers?.customer_name || 'Walk-in customer'}</strong>
+      <p>Payment status: ${escapeHTML(sale.payment_status || 'Paid')}</p>
       <p>Sale ${i + 1}</p>
       <strong>${money(Number(sale.amount))}</strong>
     </div>

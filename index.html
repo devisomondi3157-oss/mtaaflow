@@ -272,11 +272,28 @@ function show(id,btn){
 
 async function addSale(){
   const v = Number(document.getElementById('saleAmount').value);
+  const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
+const paymentStatus = document.getElementById('salePaymentStatus').value;
   const businessId = localStorage.getItem('mfActiveBusiness');
 
   if (v <= 0 || !Number.isFinite(v)) {
-    alert('Enter a valid amount');
-    return;
+  alert('Enter a valid sale amount');
+  return;
+}
+
+if (!Number.isFinite(amountPaid) || amountPaid < 0 || amountPaid > v) {
+  alert('Amount received cannot be negative or greater than the sale amount.');
+  return;
+}
+
+if (
+  (paymentStatus === 'Paid' && amountPaid !== v) ||
+  (paymentStatus === 'Partial' && (amountPaid <= 0 || amountPaid >= v)) ||
+  (paymentStatus === 'Credit' && amountPaid !== 0)
+) {
+  alert('Please make sure the payment status matches the amount received.');
+  return;
+}
   }
 
   if (!businessId) {
@@ -290,7 +307,8 @@ async function addSale(){
   business_id: businessId,
   customer_id: document.getElementById('saleCustomer').value || null,
   amount: v,
-  payment_status: document.getElementById('salePaymentStatus').value,
+  payment_status: paymentStatus,
+amount_paid: amountPaid,
   currency: 'KES'
 });  
 
@@ -300,6 +318,7 @@ async function addSale(){
   }
 
   document.getElementById('saleAmount').value = '';
+    document.getElementById('saleAmountPaid').value = '';
   alert('Sale saved successfully!');
                      }
 async function loadSales() {

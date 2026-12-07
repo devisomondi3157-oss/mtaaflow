@@ -354,6 +354,11 @@ async function loadSales() {
       <p>Due date: ${sale.due_date ? new Date(sale.due_date + 'T00:00:00').toLocaleDateString() : 'Not set'}</p>
       <p>Amount received: ${money(Number(sale.amount_paid || 0))}</p>
 <p>Outstanding: ${money(Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)))}</p>
+${sale.due_date &&
+  sale.due_date < new Date().toISOString().slice(0, 10) &&
+  Number(sale.amount_paid || 0) < Number(sale.amount)
+  ? '<p style="color:red;font-weight:bold">OVERDUE</p>'
+  : ''}
       <p>Sale ${i + 1}</p>
       <strong>${money(Number(sale.amount))}</strong>
     </div>

@@ -104,6 +104,12 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <option value="">Walk-in customer</option>
 </select>
 <label>Sale amount (KES)</label>
+  <label>Payment status</label>
+<select id="salePaymentStatus">
+  <option value="Paid">Paid in Full</option>
+  <option value="Partial">Partially Paid</option>
+  <option value="Credit">Credit (Not Yet Paid)</option>
+</select>
 <input type="number" id="saleAmount" placeholder="Enter sale amount">
 <button class="action" onclick="addSale()">Record Sale</button>
 </div>

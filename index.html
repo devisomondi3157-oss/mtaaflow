@@ -594,7 +594,7 @@ if (paymentCustomer) {
 if (summaryDiv) {
   const { data: purchases, error: purchaseError } = await supabaseClient
     .from('sales')
-    .select('customer_id, amount, created_at')
+    .select('customer_id, amount, amount_paid, created_at')
     .eq('business_id', businessId);
   const { data: payments, error: paymentError } = await supabaseClient
   .from('customer_payments')
@@ -637,9 +637,15 @@ const customerPayments = (payments || []).filter(
   payment => payment.customer_id === customer.id
 );
 
-const totalPaid = customerPayments.reduce(
+const initialPayments = customerSales.reduce(
+  (total, sale) => total + Number(sale.amount_paid || 0), 0
+);
+
+const laterPayments = customerPayments.reduce(
   (total, payment) => total + Number(payment.amount), 0
 );
+
+const totalPaid = initialPayments + laterPayments;
 
 const balance = totalSpent - totalPaid;
       return `

@@ -334,7 +334,7 @@ async function loadSales() {
 
   const { data, error } = await supabaseClient
     .from('sales')
-    .select('amount, amount_paid, payment_status, customer_id, customers(customer_name)')
+    .select('amount, amount_paid, payment_status, due_date, customer_id, customers(customer_name)')
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
 
@@ -351,6 +351,7 @@ async function loadSales() {
     <div class="entry">
       <strong>${sale.customers?.customer_name || 'Walk-in customer'}</strong>
       <p>Payment status: ${escapeHTML(sale.payment_status || 'Paid')}</p>
+      <p>Due date: ${sale.due_date ? new Date(sale.due_date + 'T00:00:00').toLocaleDateString() : 'Not set'}</p>
       <p>Amount received: ${money(Number(sale.amount_paid || 0))}</p>
 <p>Outstanding: ${money(Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)))}</p>
       <p>Sale ${i + 1}</p>

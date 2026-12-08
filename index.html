@@ -499,7 +499,18 @@ async function addExpense(){
     alert('Could not update payment: ' + error.message);
     return;
   }
+const { error: historyError } = await supabaseClient
+  .from('sale_payments')
+  .insert({
+    business_id: businessId,
+    sale_id: saleId,
+    amount: payment
+  });
 
+if (historyError) {
+  alert('Payment updated, but history could not be saved: ' + historyError.message);
+  return;
+}
   alert('Payment recorded successfully!');
   await loadSales();
   await loadCustomers();

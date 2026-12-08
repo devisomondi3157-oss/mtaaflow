@@ -349,7 +349,7 @@ async function loadSales() {
 
   const { data, error } = await supabaseClient
     .from('sales')
-    .select('amount, amount_paid, payment_status, due_date, customer_id, customers(customer_name)')
+    .select('id, amount, amount_paid, payment_status, due_date, customer_id, customers(customer_name)')
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
 
@@ -369,6 +369,7 @@ async function loadSales() {
       <p>Due date: ${sale.due_date ? new Date(sale.due_date + 'T00:00:00').toLocaleDateString() : 'Not set'}</p>
       <p>Amount received: ${money(Number(sale.amount_paid || 0))}</p>
 <p>Outstanding: ${money(Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)))}</p>
+${Number(sale.amount) > Number(sale.amount_paid || 0) ? `<button class="action" onclick="recordSalePayment('${sale.id}', ${Number(sale.amount) - Number(sale.amount_paid || 0)})">Record Payment</button>` : ''}
 ${sale.due_date &&
   sale.due_date < new Date().toISOString().slice(0, 10) &&
   Number(sale.amount_paid || 0) < Number(sale.amount)
@@ -443,6 +444,66 @@ async function addExpense(){
   document.getElementById('expenseAmount').value = '';
   alert('Expense saved successfully!');
 }
+    async function recordSalePayment(saleId) {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: sale, error: saleError } = await supabaseClient
+    .from('sales')
+    .select('amount, amount_paid')
+    .eq('id', saleId)
+    .eq('business_id', businessId)
+    .single();
+
+  if (saleError || !sale) {
+    alert('Could not find this sale.');
+    return;
+  }
+
+  const totalAmount = Number(sale.amount);
+  const currentPaid = Number(sale.amount_paid || 0);
+  const outstanding = Math.max(0, totalAmount - currentPaid);
+
+  if (outstanding <= 0) {
+    alert('This sale is already fully paid.');
+    return;
+  }
+
+  const input = prompt('Outstanding: ' + money(outstanding) + '. Enter payment received (KES):');
+
+  if (input === null) return;
+
+  const payment = Number(input);
+
+  if (!Number.isFinite(payment) || payment <= 0 || payment > outstanding) {
+    alert('Enter a valid payment not exceeding the outstanding balance.');
+    return;
+  }
+
+  const newPaid = currentPaid + payment;
+
+  const { error } = await supabaseClient
+    .from('sales')
+    .update({
+      amount_paid: newPaid,
+      payment_status: newPaid >= totalAmount ? 'Paid' : 'Partial'
+    })
+    .eq('id', saleId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not update payment: ' + error.message);
+    return;
+  }
+
+  alert('Payment recorded successfully!');
+  await loadSales();
+  await loadCustomers();
+    }
 async function loadExpenses() {
   const businessId = localStorage.getItem('mfActiveBusiness');
 

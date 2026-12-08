@@ -90,6 +90,21 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <div class="card"><small>Net Balance</small><div class="number" id="balance">KES 0</div></div>
 </div>
 <div class="card">
+  <div class="card">
+  <h3>Credit & Overdue Payments</h3>
+
+  <p>Total Outstanding Credit</p>
+  <div class="number" id="totalCredit">KES 0</div>
+
+  <p>Total Overdue Payments</p>
+  <div class="number" id="totalOverdue">KES 0</div>
+
+  <p>Customers with Overdue Balances</p>
+  <div class="number" id="overdueCustomers">0</div>
+
+  <h3>Overdue Customer List</h3>
+  <div id="overdueList"></div>
+  </div>
 <h3>Welcome to MTAAFLOW</h3>
 <p>Manage sales, monitor stock and track business expenses.</p>
 <p class="green">One platform. Every business.</p>
@@ -363,6 +378,38 @@ ${sale.due_date &&
       <strong>${money(Number(sale.amount))}</strong>
     </div>
   `).join('');
+  const today = new Date().toISOString().slice(0, 10);
+
+const totalOutstanding = (data || []).reduce(
+  (total, sale) => total + Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)), 0
+);
+
+const overdueSales = (data || []).filter(sale =>
+  sale.due_date &&
+  sale.due_date < today &&
+  Number(sale.amount_paid || 0) < Number(sale.amount)
+);
+
+const totalOverdue = overdueSales.reduce(
+  (total, sale) => total + Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)), 0
+);
+
+const overdueCustomerIds = [...new Set(
+  overdueSales.filter(sale => sale.customer_id).map(sale => sale.customer_id)
+)];
+
+document.getElementById('totalCredit').textContent = money(totalOutstanding);
+document.getElementById('totalOverdue').textContent = money(totalOverdue);
+document.getElementById('overdueCustomers').textContent = overdueCustomerIds.length;
+  document.getElementById('overdueList').innerHTML = overdueSales.length
+  ? overdueSales.map(sale => `
+      <div class="entry">
+        <strong>${escapeHTML(sale.customers?.customer_name || 'Walk-in customer')}</strong>
+        <p>Outstanding: ${money(Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)))}</p>
+        <p>Due date: ${new Date(sale.due_date + 'T00:00:00').toLocaleDateString()}</p>
+      </div>
+    `).join('')
+  : '<p>No overdue payments.</p>';
 }
 async function addExpense(){
   const v = Number(document.getElementById('expenseAmount').value);

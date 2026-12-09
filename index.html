@@ -130,6 +130,12 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 
 <label>Amount received (KES)</label>
 <input type="number" id="saleAmountPaid" placeholder="Enter amount received" min="0">
+  <label>Payment method</label>
+<select id="salePaymentMethod">
+  <option value="Cash">Cash</option>
+  <option value="M-Pesa">M-Pesa</option>
+  <option value="Bank Transfer">Bank Transfer</option>
+</select>
 <label>Payment due date</label>
 <input type="date" id="saleDueDate">
 <button class="action" onclick="addSale()">Record Sale</button>
@@ -289,6 +295,7 @@ function show(id,btn){
 async function addSale(){
   const v = Number(document.getElementById('saleAmount').value);
   const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
+  const paymentMethod = document.getElementById('salePaymentMethod').value;
 const paymentStatus = document.getElementById('salePaymentStatus').value;
   const dueDate = document.getElementById('saleDueDate').value;
   const businessId = localStorage.getItem('mfActiveBusiness');
@@ -337,10 +344,11 @@ if (amountPaid > 0) {
   const { error: initialPaymentError } = await supabaseClient
     .from('sale_payments')
     .insert({
-      business_id: businessId,
-      sale_id: newSale.id,
-      amount: amountPaid
-    });
+  business_id: businessId,
+  sale_id: newSale.id,
+  amount: amountPaid,
+  payment_method: paymentMethod
+});
 
   if (initialPaymentError) {
     alert('Sale saved, but initial payment history could not be saved: ' + initialPaymentError.message);

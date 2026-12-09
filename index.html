@@ -317,7 +317,7 @@ if (
     return;
   }
 
-  const { error } = await supabaseClient
+  const { data: newSale, error } = await supabaseClient
     .from('sales')
 .insert({
   business_id: businessId,
@@ -327,13 +327,26 @@ if (
 amount_paid: amountPaid,
   due_date: dueDate || null,
   currency: 'KES'
+}).select('id').single();
 });  
 
   if (error) {
     alert('Could not save sale: ' + error.message);
     return;
   }
+if (amountPaid > 0) {
+  const { error: initialPaymentError } = await supabaseClient
+    .from('sale_payments')
+    .insert({
+      business_id: businessId,
+      sale_id: newSale.id,
+      amount: amountPaid
+    });
 
+  if (initialPaymentError) {
+    alert('Sale saved, but initial payment history could not be saved: ' + initialPaymentError.message);
+  }
+}
   document.getElementById('saleAmount').value = '';
     document.getElementById('saleAmountPaid').value = '';
   document.getElementById('saleDueDate').value = '';

@@ -357,7 +357,16 @@ async function loadSales() {
     alert('Could not load sales: ' + error.message);
     return;
   }
+const { data: paymentHistory, error: historyError } = await supabaseClient
+  .from('sale_payments')
+  .select('sale_id, amount, created_at')
+  .eq('business_id', businessId)
+  .order('created_at', { ascending: false });
 
+if (historyError) {
+  alert('Could not load payment history: ' + historyError.message);
+  return;
+}
   sales = (data || []).map(sale => Number(sale.amount));
 
   render();
@@ -376,6 +385,16 @@ ${sale.due_date &&
   ? '<p style="color:red;font-weight:bold">OVERDUE</p>'
   : ''}
       <p>Sale ${i + 1}</p>
+      ${(paymentHistory || []).filter(payment => payment.sale_id === sale.id).length
+  ? `<div>
+      <strong>Payment History</strong>
+      ${(paymentHistory || [])
+        .filter(payment => payment.sale_id === sale.id)
+        .map(payment => `
+          <p>${new Date(payment.created_at).toLocaleDateString()} — ${money(Number(payment.amount))}</p>
+        `).join('')}
+    </div>`
+  : ''}
       <strong>${money(Number(sale.amount))}</strong>
     </div>
   `).join('');

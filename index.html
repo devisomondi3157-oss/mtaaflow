@@ -372,7 +372,7 @@ async function loadSales() {
   }
 const { data: paymentHistory, error: historyError } = await supabaseClient
   .from('sale_payments')
-  .select('sale_id, amount, created_at')
+  .select('sale_id, amount, payment_method, created_at')
   .eq('business_id', businessId)
   .order('created_at', { ascending: false });
 
@@ -404,7 +404,7 @@ ${sale.due_date &&
       ${(paymentHistory || [])
         .filter(payment => payment.sale_id === sale.id)
         .map(payment => `
-          <p>${new Date(payment.created_at).toLocaleDateString()} — ${money(Number(payment.amount))}</p>
+        <p>${new Date(payment.created_at).toLocaleDateString()} — ${money(Number(payment.amount))} — ${escapeHTML(payment.payment_method || 'Not specified')}</p>
         `).join('')}
     </div>`
   : ''}
@@ -515,7 +515,18 @@ async function addExpense(){
     alert('Enter a valid payment not exceeding the outstanding balance.');
     return;
   }
+const paymentMethod = prompt(
+  'Enter payment method: Cash, M-Pesa, or Bank Transfer'
+);
 
+if (!paymentMethod) return;
+
+const allowedMethods = ['Cash', 'M-Pesa', 'Bank Transfer'];
+
+if (!allowedMethods.includes(paymentMethod.trim())) {
+  alert('Please enter Cash, M-Pesa, or Bank Transfer.');
+  return;
+}
   const newPaid = currentPaid + payment;
 
   const { error } = await supabaseClient
@@ -532,12 +543,13 @@ async function addExpense(){
     return;
   }
 const { error: historyError } = await supabaseClient
-  .from('sale_payments')
-  .insert({
-    business_id: businessId,
-    sale_id: saleId,
-    amount: payment
-  });
+ .from('sale_payments')
+.insert({
+  business_id: businessId,
+  sale_id: saleId,
+  amount: payment,
+  payment_method: paymentMethod.trim()
+}); 
 
 if (historyError) {
   alert('Payment updated, but history could not be saved: ' + historyError.message);

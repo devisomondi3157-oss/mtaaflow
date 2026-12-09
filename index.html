@@ -328,7 +328,6 @@ amount_paid: amountPaid,
   due_date: dueDate || null,
   currency: 'KES'
 }).select('id').single();
-});  
 
   if (error) {
     alert('Could not save sale: ' + error.message);

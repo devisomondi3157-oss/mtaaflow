@@ -1150,12 +1150,13 @@ function render(){
     : '<div class="empty">No expenses recorded yet.</div>';
 
   document.getElementById('stockList').innerHTML = stock.length
-    ? stock.map(p=>`<div class="entry">
-        ${escapeHTML(p.name)}
-        <strong style="float:right">${p.qty} units</strong>
-        <button onclick="editStock('${p.id}')">Edit</button>
-      </div>`).join('')
-    : '<div class="empty">No products added yet.</div>';
+  ? stock.map(p=>`<div class="entry">
+      ${escapeHTML(p.name)}
+      <strong style="float:right">${p.qty} units</strong>
+      ${p.qty <= 5 ? '<p style="color:red;font-weight:bold">LOW STOCK — Restock soon!</p>' : ''}
+      <button onclick="editStock('${p.id}')">Edit</button>
+    </div>`).join('')
+  : '<div class="empty">No products added yet.</div>';
 }
 async function editStock(productId) {
   const product = stock.find(p => p.id === productId);

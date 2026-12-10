@@ -369,6 +369,7 @@ function show(id,btn){
 }
 
 async function addSale(){
+  const v = Number(document.getElementById('saleAmount').value);
     const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
   const paymentMethod = document.getElementById('salePaymentMethod').value;
   const paymentStatus = document.getElementById('salePaymentStatus').value;

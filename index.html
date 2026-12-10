@@ -369,10 +369,9 @@ function show(id,btn){
 }
 
 async function addSale(){
-  const v = Number(document.getElementById('saleAmount').value);
-  const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
+    const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
   const paymentMethod = document.getElementById('salePaymentMethod').value;
-const paymentStatus = document.getElementById('salePaymentStatus').value;
+  const paymentStatus = document.getElementById('salePaymentStatus').value;
   const dueDate = document.getElementById('saleDueDate').value;
   const businessId = localStorage.getItem('mfActiveBusiness');
 
@@ -382,7 +381,7 @@ const paymentStatus = document.getElementById('salePaymentStatus').value;
 }
 
 if (!Number.isFinite(amountPaid) || amountPaid < 0 || amountPaid > v) {
-  alert('Amount received cannot be negative or greater than the sale amount.');
+  alert('Amount received cannot be negative or exceed the sale amount.');
   return;
 }
 
@@ -391,7 +390,7 @@ if (
   (paymentStatus === 'Partial' && (amountPaid <= 0 || amountPaid >= v)) ||
   (paymentStatus === 'Credit' && amountPaid !== 0)
 ) {
-  alert('Please make sure the payment status matches the amount received.');
+  alert('Check the payment status and amount received.');
   return;
 }
 

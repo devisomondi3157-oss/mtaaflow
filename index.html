@@ -1146,12 +1146,13 @@ sales.map((v,i)=>`<div class="entry">Sale ${i+1}<strong style="float:right">${mo
 document.getElementById('expenseList').innerHTML=expenses.length?
 expenses.map((v,i)=>`<div class="entry">Expense ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>';
 
-document.getElementById('stockList').innerHTML=stock.length?
-  stock.map(p=>`<div class="entry">
-  ${escapeHTML(p.name)}
-  <strong style="float:right">${p.qty} units</strong>
-  <button onclick="editStock('${p.id}')">Edit</button>
-</div>`).join('')
+document.getElementById('stockList').innerHTML = stock.length
+  ? stock.map(p => `<div class="entry">
+      ${escapeHTML(p.name)}
+      <strong style="float:right">${p.qty} units</strong>
+      <button onclick="editStock('${p.id}')">Edit</button>
+    </div>`).join('')
+  : '<div class="empty">No products added yet.</div>';
 }
 async function editStock(productId) {
   const product = stock.find(p => p.id === productId);

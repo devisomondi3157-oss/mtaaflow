@@ -1133,26 +1133,29 @@ async function loadCustomerPayments() {
   document.getElementById('reportDetails').innerHTML = details;
     }
 function render(){
-let totalS=sales.reduce((a,b)=>a+b,0);
-let totalE=expenses.reduce((a,b)=>a+b,0);
-document.getElementById('totalSales').textContent=money(totalS);
-document.getElementById('totalExpenses').textContent=money(totalE);
-document.getElementById('totalStock').textContent=stock.length;
-document.getElementById('balance').textContent=money(totalS-totalE);
+  let totalS = sales.reduce((a,b)=>a+b,0);
+  let totalE = expenses.reduce((a,b)=>a+b,0);
 
-document.getElementById('salesList').innerHTML=sales.length?
-sales.map((v,i)=>`<div class="entry">Sale ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join(''):'<div class="empty">No sales recorded yet.</div>';
+  document.getElementById('totalSales').textContent = money(totalS);
+  document.getElementById('totalExpenses').textContent = money(totalE);
+  document.getElementById('totalStock').textContent = stock.length;
+  document.getElementById('balance').textContent = money(totalS-totalE);
 
-document.getElementById('expenseList').innerHTML=expenses.length?
-expenses.map((v,i)=>`<div class="entry">Expense ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>';
+  document.getElementById('salesList').innerHTML = sales.length
+    ? sales.map((v,i)=>`<div class="entry">Sale ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join('')
+    : '<div class="empty">No sales recorded yet.</div>';
 
-document.getElementById('stockList').innerHTML = stock.length
-  ? stock.map(p => `<div class="entry">
-      ${escapeHTML(p.name)}
-      <strong style="float:right">${p.qty} units</strong>
-      <button onclick="editStock('${p.id}')">Edit</button>
-    </div>`).join('')
-  : '<div class="empty">No products added yet.</div>';
+  document.getElementById('expenseList').innerHTML = expenses.length
+    ? expenses.map((v,i)=>`<div class="entry">Expense ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join('')
+    : '<div class="empty">No expenses recorded yet.</div>';
+
+  document.getElementById('stockList').innerHTML = stock.length
+    ? stock.map(p=>`<div class="entry">
+        ${escapeHTML(p.name)}
+        <strong style="float:right">${p.qty} units</strong>
+        <button onclick="editStock('${p.id}')">Edit</button>
+      </div>`).join('')
+    : '<div class="empty">No products added yet.</div>';
 }
 async function editStock(productId) {
   const product = stock.find(p => p.id === productId);

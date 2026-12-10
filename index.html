@@ -77,6 +77,7 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <button onclick="show('expenses',this)">Expenses</button>
 <button onclick="show('customers',this)">Customers</button>
   <button onclick="show('reports',this)">Reports</button>
+  <button onclick="show('analytics',this)">Analytics</button>
 </nav>
 
 <section id="home" class="section active">
@@ -260,6 +261,24 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
     <div id="reportDetails"></div>
   </div>
   </section>
+  <section id="analytics" class="section">
+  <h2>Business Analytics</h2>
+
+  <div class="card">
+    <h3>Sales Performance</h3>
+    <canvas id="salesChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Expenses Overview</h3>
+    <canvas id="expensesChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Profit Overview</h3>
+    <canvas id="profitChart"></canvas>
+  </div>
+  </section>
 </main>
 <section id="businessSettings" class="section">
   <div class="card">
@@ -289,6 +308,7 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 </section>
 <footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
 const SUPABASE_URL = "https://ufqkwgvfvmsnynzgqjap.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcWt3Z3Zmdm1zbnluemdxamFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTI2MDksImV4cCI6MjExMTI4ODYwOX0.-LKK6tKNPXpRhuAruxJnJ5It9asQC6lC9Geb0WsJsqk";
@@ -342,6 +362,9 @@ function show(id,btn){
   }
   if (id === 'reports') {
   loadReports();
+  }
+  if (id === 'analytics') {
+  loadAnalytics();
   }
 }
 
@@ -1132,6 +1155,109 @@ async function loadCustomerPayments() {
 
   document.getElementById('reportDetails').innerHTML = details;
     }
+    let salesChartInstance = null;
+let expensesChartInstance = null;
+let profitChartInstance = null;
+
+async function loadAnalytics() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: sales, error: salesError } = await supabaseClient
+    .from('sales')
+    .select('amount, created_at')
+    .eq('business_id', businessId);
+
+  const { data: expenses, error: expensesError } = await supabaseClient
+    .from('expenses')
+    .select('amount, created_at')
+    .eq('business_id', businessId);
+
+  if (salesError || expensesError) {
+    alert('Could not load analytics data.');
+    return;
+  }
+
+  const labels = [];
+  const salesTotals = [];
+  const expenseTotals = [];
+  const profitTotals = [];
+
+  const dateKey = date =>
+    date.getFullYear() + '-' +
+    String(date.getMonth() + 1).padStart(2, '0') + '-' +
+    String(date.getDate()).padStart(2, '0');
+
+  for (let i = 6; i >= 0; i--) {
+    const day = new Date();
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() - i);
+
+    const key = dateKey(day);
+
+    labels.push(day.toLocaleDateString('en-KE', {
+      weekday: 'short',
+      day: 'numeric'
+    }));
+
+    const dailySales = (sales || [])
+      .filter(item => dateKey(new Date(item.created_at)) === key)
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    const dailyExpenses = (expenses || [])
+      .filter(item => dateKey(new Date(item.created_at)) === key)
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    salesTotals.push(dailySales);
+    expenseTotals.push(dailyExpenses);
+    profitTotals.push(dailySales - dailyExpenses);
+  }
+
+  if (salesChartInstance) salesChartInstance.destroy();
+  if (expensesChartInstance) expensesChartInstance.destroy();
+  if (profitChartInstance) profitChartInstance.destroy();
+
+  salesChartInstance = new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Sales (KES)',
+        data: salesTotals
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  expensesChartInstance = new Chart(document.getElementById('expensesChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Expenses (KES)',
+        data: expenseTotals
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  profitChartInstance = new Chart(document.getElementById('profitChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Daily Net (KES)',
+        data: profitTotals,
+        tension: 0.3
+      }]
+    },
+    options: { responsive: true }
+  });
+}
 function render(){
   let totalS = sales.reduce((a,b)=>a+b,0);
   let totalE = expenses.reduce((a,b)=>a+b,0);

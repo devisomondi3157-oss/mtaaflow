@@ -76,6 +76,7 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <button onclick="show('stock',this)">Inventory</button>
 <button onclick="show('expenses',this)">Expenses</button>
 <button onclick="show('customers',this)">Customers</button>
+  <button onclick="show('reports',this)">Reports</button>
 </nav>
 
 <section id="home" class="section active">
@@ -210,6 +211,55 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
   <div id="customerSummary"></div>
     </div>
   </section>
+  <section id="reports" class="section">
+  <h2>Professional Business Reports</h2>
+
+  <div class="card">
+    <h3>Report Period</h3>
+
+    <label>Start date</label>
+    <input type="date" id="reportStartDate">
+
+    <label>End date</label>
+    <input type="date" id="reportEndDate">
+
+    <button class="action" onclick="loadReports()">
+      Generate Report
+    </button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <small>Total Sales</small>
+      <div class="number green" id="reportSales">KES 0</div>
+    </div>
+
+    <div class="card">
+      <small>Payments Received</small>
+      <div class="number" id="reportReceived">KES 0</div>
+    </div>
+
+    <div class="card">
+      <small>Total Expenses</small>
+      <div class="number" id="reportExpenses">KES 0</div>
+    </div>
+
+    <div class="card">
+      <small>Net Cash Flow</small>
+      <div class="number" id="reportBalance">KES 0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Outstanding Credit</h3>
+    <div class="number" id="reportCredit">KES 0</div>
+  </div>
+
+  <div class="card">
+    <h3>Report Details</h3>
+    <div id="reportDetails"></div>
+  </div>
+  </section>
 </main>
 <section id="businessSettings" class="section">
   <div class="card">
@@ -289,6 +339,9 @@ function show(id,btn){
   }
   if (id === 'customers') {
   loadCustomers();
+  }
+  if (id === 'reports') {
+  loadReports();
   }
 }
 
@@ -920,6 +973,161 @@ async function loadCustomerPayments() {
 
   alert('Customer deleted successfully!');
   await loadCustomers();
+    }
+    async function loadReports() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select a business first.');
+    return;
+  }
+
+  const startInput = document.getElementById('reportStartDate');
+  const endInput = document.getElementById('reportEndDate');
+
+  const today = new Date();
+  const todayString = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const monthStart = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-01`;
+
+  if (!startInput.value) startInput.value = monthStart;
+  if (!endInput.value) endInput.value = todayString;
+
+  const startDate = startInput.value;
+  const endDate = endInput.value;
+
+  if (startDate > endDate) {
+    alert('Start date cannot be after end date.');
+    return;
+  }
+
+  const startTime = new Date(startDate + 'T00:00:00').getTime();
+  const endExclusive = new Date(endDate + 'T00:00:00').getTime() + 86400000;
+
+  const inPeriod = item => {
+    const time = new Date(item.created_at).getTime();
+    return time >= startTime && time < endExclusive;
+  };
+
+  const [
+    salesResult,
+    expensesResult,
+    salePaymentsResult,
+    customerPaymentsResult
+  ] = await Promise.all([
+    supabaseClient.from('sales')
+      .select('amount, amount_paid, created_at, customers(customer_name)')
+      .eq('business_id', businessId),
+
+    supabaseClient.from('expenses')
+      .select('amount, description, category, created_at')
+      .eq('business_id', businessId),
+
+    supabaseClient.from('sale_payments')
+      .select('amount, payment_method, created_at')
+      .eq('business_id', businessId),
+
+    supabaseClient.from('customer_payments')
+      .select('amount, payment_method, created_at, customers(customer_name)')
+      .eq('business_id', businessId)
+  ]);
+
+  if (salesResult.error || expensesResult.error ||
+      salePaymentsResult.error || customerPaymentsResult.error) {
+    alert('Could not generate report. Please try again.');
+    console.error(
+      salesResult.error,
+      expensesResult.error,
+      salePaymentsResult.error,
+      customerPaymentsResult.error
+    );
+    return;
+  }
+
+  const periodSales = (salesResult.data || []).filter(inPeriod);
+  const periodExpenses = (expensesResult.data || []).filter(inPeriod);
+  const periodSalePayments = (salePaymentsResult.data || []).filter(inPeriod);
+  const periodCustomerPayments = (customerPaymentsResult.data || []).filter(inPeriod);
+
+  const totalSales = periodSales.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const totalExpenses = periodExpenses.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const saleReceipts = periodSalePayments.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const customerReceipts = periodCustomerPayments.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const totalReceived = saleReceipts + customerReceipts;
+
+  const outstandingCredit = periodSales.reduce(
+    (sum, item) => sum + Math.max(
+      0,
+      Number(item.amount || 0) - Number(item.amount_paid || 0)
+    ), 0
+  );
+
+  const netCashFlow = totalReceived - totalExpenses;
+
+  document.getElementById('reportSales').textContent = money(totalSales);
+  document.getElementById('reportReceived').textContent = money(totalReceived);
+  document.getElementById('reportExpenses').textContent = money(totalExpenses);
+  document.getElementById('reportBalance').textContent = money(netCashFlow);
+  document.getElementById('reportCredit').textContent = money(outstandingCredit);
+
+  let details = `
+    <div class="entry">Sales recorded: <strong>${periodSales.length}</strong></div>
+    <div class="entry">Payments received: <strong>${periodSalePayments.length + periodCustomerPayments.length}</strong></div>
+    <div class="entry">Expenses recorded: <strong>${periodExpenses.length}</strong></div>
+    <h3>Sales</h3>
+  `;
+
+  details += periodSales.length
+    ? periodSales.map(item => `
+        <div class="entry">
+          ${escapeHTML(String(item.customers?.customer_name || 'Walk-in customer'))}
+          <strong style="float:right">${money(item.amount)}</strong>
+          <small>${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+      `).join('')
+    : '<div class="empty">No sales in this period.</div>';
+
+  details += '<h3>Payments Received</h3>';
+
+  const allPayments = [
+    ...periodSalePayments,
+    ...periodCustomerPayments
+  ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  details += allPayments.length
+    ? allPayments.map(item => `
+        <div class="entry">
+          ${escapeHTML(String(item.payment_method || 'Not specified'))}
+          <strong style="float:right">${money(item.amount)}</strong>
+          <small>${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+      `).join('')
+    : '<div class="empty">No payments received in this period.</div>';
+
+  details += '<h3>Expenses</h3>';
+
+  details += periodExpenses.length
+    ? periodExpenses.map(item => `
+        <div class="entry">
+          ${escapeHTML(String(item.description || 'Expense'))}
+          <strong style="float:right">${money(item.amount)}</strong>
+          <small>${escapeHTML(String(item.category || 'General'))} · ${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+      `).join('')
+    : '<div class="empty">No expenses in this period.</div>';
+
+  document.getElementById('reportDetails').innerHTML = details;
     }
 function render(){
 let totalS=sales.reduce((a,b)=>a+b,0);

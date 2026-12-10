@@ -696,9 +696,12 @@ async function loadStock() {
   }
 
   stock = (data || []).map(product => ({
-    name: product.name,
-    qty: product.quantity
-  }));
+  id: product.id,
+  name: product.name,
+  qty: product.quantity,
+  unit_price: product.unit_price,
+  sku: product.sku
+}));
 
   render();
   }
@@ -1144,9 +1147,49 @@ document.getElementById('expenseList').innerHTML=expenses.length?
 expenses.map((v,i)=>`<div class="entry">Expense ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join(''):'<div class="empty">No expenses recorded yet.</div>';
 
 document.getElementById('stockList').innerHTML=stock.length?
-stock.map(p=>`<div class="entry">${escapeHTML(p.name)}<strong style="float:right">${p.qty} units</strong></div>`).join(''):'<div class="empty">No products added yet.</div>';
+  stock.map(p=>`<div class="entry">
+  ${escapeHTML(p.name)}
+  <strong style="float:right">${p.qty} units</strong>
+  <button onclick="editStock('${p.id}')">Edit</button>
+</div>`).join('')
 }
+async function editStock(productId) {
+  const product = stock.find(p => p.id === productId);
 
+  if (!product) return;
+
+  const newName = prompt('Enter product name:', product.name);
+  if (newName === null) return;
+
+  const newQtyText = prompt('Enter new quantity:', product.qty);
+  if (newQtyText === null) return;
+
+  const newQty = Number(newQtyText);
+
+  if (!newName.trim() || !Number.isInteger(newQty) || newQty < 0) {
+    alert('Enter a valid product name and quantity.');
+    return;
+  }
+
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  const { error } = await supabaseClient
+    .from('products')
+    .update({
+      name: newName.trim(),
+      quantity: newQty
+    })
+    .eq('id', productId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not update product: ' + error.message);
+    return;
+  }
+
+  alert('Product updated successfully!');
+  await loadStock();
+}
 function escapeHTML(s){
 return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }

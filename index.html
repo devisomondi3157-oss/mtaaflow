@@ -766,9 +766,9 @@ async function loadStock() {
   alert('Customer saved successfully!');
   await loadCustomers();
     }
-async function addCustomerPayment() {
+   async function addCustomerPayment() {
   const customerId = document.getElementById('paymentCustomer').value;
-  const amount = Number(document.getElementById('paymentAmount').value);
+  let remaining = Number(document.getElementById('paymentAmount').value);
   const method = document.getElementById('paymentMethod').value;
   const businessId = localStorage.getItem('mfActiveBusiness');
 
@@ -777,7 +777,7 @@ async function addCustomerPayment() {
     return;
   }
 
-  if (amount <= 0 || !Number.isFinite(amount)) {
+  if (!Number.isFinite(remaining) || remaining <= 0) {
     alert('Enter a valid payment amount.');
     return;
   }
@@ -787,25 +787,79 @@ async function addCustomerPayment() {
     return;
   }
 
-  const { error } = await supabaseClient
-    .from('customer_payments')
-    .insert({
-      business_id: businessId,
-      customer_id: customerId,
-      amount: amount,
-      payment_method: method
-    });
+  const { data: sales, error } = await supabaseClient
+    .from('sales')
+    .select('id, amount, amount_paid')
+    .eq('business_id', businessId)
+    .eq('customer_id', customerId)
+    .order('created_at', { ascending: true });
 
   if (error) {
-    alert('Could not record payment: ' + error.message);
+    alert('Could not load customer sales: ' + error.message);
     return;
   }
 
+  const outstandingSales = (sales || []).filter(sale =>
+    Number(sale.amount) > Number(sale.amount_paid || 0)
+  );
+
+  const totalOutstanding = outstandingSales.reduce(
+    (sum, sale) =>
+      sum + Number(sale.amount) - Number(sale.amount_paid || 0),
+    0
+  );
+
+  if (remaining > totalOutstanding) {
+    alert('Payment is greater than the customer’s outstanding balance.');
+    return;
+  }
+
+  for (const sale of outstandingSales) {
+    if (remaining <= 0) break;
+
+    const outstanding =
+      Number(sale.amount) - Number(sale.amount_paid || 0);
+
+    const allocated = Math.min(remaining, outstanding);
+    const newPaid = Number(sale.amount_paid || 0) + allocated;
+
+    const { error: updateError } = await supabaseClient
+      .from('sales')
+      .update({
+        amount_paid: newPaid,
+        payment_status: newPaid >= Number(sale.amount) ? 'Paid' : 'Partial'
+      })
+      .eq('id', sale.id)
+      .eq('business_id', businessId);
+
+    if (updateError) {
+      alert('Could not update sale: ' + updateError.message);
+      return;
+    }
+
+    const { error: paymentError } = await supabaseClient
+      .from('sale_payments')
+      .insert({
+        business_id: businessId,
+        sale_id: sale.id,
+        amount: allocated,
+        payment_method: method
+      });
+
+    if (paymentError) {
+      alert('Could not save payment: ' + paymentError.message);
+      return;
+    }
+
+    remaining -= allocated;
+  }
+
   document.getElementById('paymentAmount').value = '';
-  alert('Customer payment recorded successfully!');
+  alert('Customer payment allocated successfully!');
+  await loadSales();
   await loadCustomers();
-}
-                                       
+  await loadReports();
+   }                                    
   async function loadCustomers() {
   const businessId = localStorage.getItem('mfActiveBusiness');
 

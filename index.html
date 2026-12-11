@@ -227,6 +227,13 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
     <button class="action" onclick="loadReports()">
       Generate Report
     </button>
+    <button class="action" onclick="exportReportsPDF()">
+  Download PDF
+</button>
+
+<button class="action" onclick="exportReportsExcel()">
+  Download Excel
+</button>
   </div>
 
   <div class="grid">
@@ -309,6 +316,8 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 <footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>
 const SUPABASE_URL = "https://ufqkwgvfvmsnynzgqjap.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcWt3Z3Zmdm1zbnluemdxamFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTI2MDksImV4cCI6MjExMTI4ODYwOX0.-LKK6tKNPXpRhuAruxJnJ5It9asQC6lC9Geb0WsJsqk";
@@ -1209,6 +1218,98 @@ async function loadCustomerPayments() {
 
   document.getElementById('reportDetails').innerHTML = details;
     }
+    function exportReportsPDF() {
+  if (!window.jspdf) {
+    alert('PDF library is not loaded.');
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFontSize(18);
+  doc.text('MTAAFLOW BUSINESS REPORT', 14, 20);
+
+  doc.setFontSize(11);
+  doc.text('Report Period: ' +
+    document.getElementById('reportStartDate').value +
+    ' to ' +
+    document.getElementById('reportEndDate').value, 14, 32);
+
+  const summary = [
+    'Total Sales: ' + document.getElementById('reportSales').innerText,
+    'Payments Received: ' + document.getElementById('reportReceived').innerText,
+    'Total Expenses: ' + document.getElementById('reportExpenses').innerText,
+    'Net Cash Flow: ' + document.getElementById('reportBalance').innerText,
+    'Outstanding Credit: ' + document.getElementById('reportCredit').innerText
+  ];
+
+  let y = 45;
+
+  summary.forEach(line => {
+    doc.text(line, 14, y);
+    y += 9;
+  });
+
+  y += 5;
+  doc.setFontSize(14);
+  doc.text('Report Details', 14, y);
+  y += 9;
+
+  doc.setFontSize(10);
+
+  const details = document.getElementById('reportDetails').innerText;
+  const lines = doc.splitTextToSize(details, 180);
+
+  lines.forEach(line => {
+    if (y > 280) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.text(line, 14, y);
+    y += 6;
+  });
+
+  doc.save('MTAAFLOW-Business-Report.pdf');
+}
+
+function exportReportsExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Excel library is not loaded.');
+    return;
+  }
+
+  const summary = [
+    ['MTAAFLOW BUSINESS REPORT'],
+    ['Start Date', document.getElementById('reportStartDate').value],
+    ['End Date', document.getElementById('reportEndDate').value],
+    [],
+    ['Report Item', 'Amount'],
+    ['Total Sales', document.getElementById('reportSales').innerText],
+    ['Payments Received', document.getElementById('reportReceived').innerText],
+    ['Total Expenses', document.getElementById('reportExpenses').innerText],
+    ['Net Cash Flow', document.getElementById('reportBalance').innerText],
+    ['Outstanding Credit', document.getElementById('reportCredit').innerText]
+  ];
+
+  const details = document.getElementById('reportDetails').innerText
+    .split('\n')
+    .filter(line => line.trim() !== '')
+    .map(line => [line]);
+
+  const workbook = XLSX.utils.book_new();
+
+  const summarySheet = XLSX.utils.aoa_to_sheet(summary);
+  const detailsSheet = XLSX.utils.aoa_to_sheet([
+    ['Report Details'],
+    ...details
+  ]);
+
+  XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary');
+  XLSX.utils.book_append_sheet(workbook, detailsSheet, 'Details');
+
+  XLSX.writeFile(workbook, 'MTAAFLOW-Business-Report.xlsx');
+}
     let salesChartInstance = null;
 let expensesChartInstance = null;
 let profitChartInstance = null;

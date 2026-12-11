@@ -811,7 +811,7 @@ async function loadStock() {
 
   if (!customerId) {
     alert('Please select a customer.');
-    return;
+    return; 
   }
 
   if (!Number.isFinite(remaining) || remaining <= 0) {
@@ -1808,6 +1808,37 @@ async function createAnotherBusiness() {
 
   msg.textContent = data.message || 'Invitation sent successfully!';
   document.getElementById('staffEmail').value = '';
+    }
+    async function loadStaff() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  const staffList = document.getElementById('staffList');
+
+  if (!businessId || !staffList) return;
+
+  staffList.innerHTML = 'Loading staff...';
+
+  const { data, error } = await supabaseClient
+    .from('business_members')
+    .select('id, user_id, role, created_at')
+    .eq('business_id', businessId);
+
+  if (error) {
+    staffList.innerHTML = 'Unable to load staff: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    staffList.innerHTML = 'No staff members found.';
+    return;
+  }
+
+  staffList.innerHTML = data.map(member => `
+    <div class="staff-card">
+      <strong>${member.role.toUpperCase()}</strong>
+      <p>Staff ID: ${member.user_id}</p>
+      <small>Joined: ${new Date(member.created_at).toLocaleDateString()}</small>
+    </div>
+  `).join('');
     }
 </script>
 </body>

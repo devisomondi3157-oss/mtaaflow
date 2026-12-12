@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mtaaflow-v2';
+const CACHE_NAME = 'mtaaflow-v3';
 
 const FILES_TO_CACHE = [
   './',

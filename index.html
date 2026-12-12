@@ -284,8 +284,6 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
   <p>Payment requests: Not initiated</p>
   <p>Live transactions: Disabled</p>
     </div>
-    <p id="mpesaTestStatus">Sandbox connection not tested.</p>
-<button onclick="testMpesaConnection()">Test M-Pesa Connection</button>
     <canvas id="salesChart"></canvas>
   </div>
 
@@ -1469,23 +1467,6 @@ async function loadAnalytics() {
     options: { responsive: true }
   });
 }
-    async function testMpesaConnection() {
-  const status = document.getElementById('mpesaTestStatus');
-
-  status.textContent = 'Checking connection...';
-
-  const { data, error } = await supabaseClient.functions.invoke(
-    'mpesa-stk-push',
-    { body: {} }
-  );
-
-  if (error) {
-    status.textContent = 'Connection check: ' + error.message;
-    return;
-  }
-
-  status.textContent = JSON.stringify(data);
-    }
 function render(){
   let totalS = sales.reduce((a,b)=>a+b,0);
   let totalE = expenses.reduce((a,b)=>a+b,0);

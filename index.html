@@ -44,6 +44,16 @@ footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
 </style>
 </head>
 <body>
+  <div id="connectionStatus" style="
+  display:none;
+  background:#b45309;
+  color:white;
+  text-align:center;
+  padding:8px;
+  font-size:13px;
+  font-weight:bold;">
+  You are offline. Connect to the internet to sync your business data.
+  </div>
 <header>
 <div class="brand">✦ MTAAFLOW</div>
 <p>BUSINESS OPERATING SYSTEM</p>
@@ -1887,7 +1897,18 @@ if ('serviceWorker' in navigator) {
       .catch(error => console.error('Service worker error:', error));
   });
 }
-  </script>
+ function updateConnectionStatus() {
+  const status = document.getElementById('connectionStatus');
+
+  if (status) {
+    status.style.display = navigator.onLine ? 'none' : 'block';
+  }
+}
+
+window.addEventListener('online', updateConnectionStatus);
+window.addEventListener('offline', updateConnectionStatus);
+
+updateConnectionStatus();</script>
 </body>
   </html>
   

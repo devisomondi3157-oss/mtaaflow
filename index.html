@@ -1853,16 +1853,27 @@ async function createAnotherBusiness() {
 
   msg.textContent = 'Sending invitation...';
 
-  const { data, error } = await supabaseClient.functions.invoke(
-    'smart-action',
-    {
-      body: {
-        email: email,
-        role: role,
-        business_id: businessId
-      }
+  const { data: sessionData, error: sessionError } =
+  await supabaseClient.auth.getSession();
+
+if (sessionError || !sessionData.session) {
+  msg.textContent = 'Please log in again.';
+  return;
+}
+
+const { data, error } = await supabaseClient.functions.invoke(
+  'smart-action',
+  {
+    headers: {
+      Authorization: `Bearer ${sessionData.session.access_token}`
+    },
+    body: {
+      email: email,
+      role: role,
+      business_id: businessId
     }
-  );
+  }
+);
 
   if (error) {
     msg.textContent = 'Invitation failed: ' + error.message;

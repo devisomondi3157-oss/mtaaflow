@@ -1840,6 +1840,8 @@ async function createAnotherBusiness() {
   const role = document.getElementById('staffRole').value;
   const msg = document.getElementById('staffMessage');
   const businessId = localStorage.getItem('mfActiveBusiness');
+      const { data: currentUser } = await supabaseClient.auth.getUser();
+alert("Logged-in User ID: " + currentUser.user.id);
       alert("Active Business ID: " + businessId);
 
   if (!email || !email.includes('@')) {

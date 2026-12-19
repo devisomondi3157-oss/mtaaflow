@@ -1854,7 +1854,7 @@ async function createAnotherBusiness() {
   msg.textContent = 'Sending invitation...';
 
   const { data, error } = await supabaseClient.functions.invoke(
-    'invite-staff',
+    'smart-action',
     {
       body: {
         email: email,

@@ -1876,8 +1876,17 @@ const { data, error } = await supabaseClient.functions.invoke(
 );
 
   if (error) {
-    msg.textContent = 'Invitation failed: ' + error.message;
-    return;
+  let details = error.message;
+
+  if (error.context) {
+    try {
+      const result = await error.context.json();
+      details = result.error || JSON.stringify(result);
+    } catch (_) {}
+  }
+
+  msg.textContent = 'Invitation failed: ' + details;
+  return;
   }
 
   if (data && data.error) {

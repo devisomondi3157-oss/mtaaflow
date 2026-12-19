@@ -1840,6 +1840,7 @@ async function createAnotherBusiness() {
   const role = document.getElementById('staffRole').value;
   const msg = document.getElementById('staffMessage');
   const businessId = localStorage.getItem('mfActiveBusiness');
+      alert("Active Business ID: " + businessId);
 
   if (!email || !email.includes('@')) {
     msg.textContent = 'Enter a valid staff email address.';

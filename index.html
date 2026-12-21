@@ -208,6 +208,12 @@ z-index:9999;">
 <input id="productName" placeholder="Enter product name">
 <label>Quantity</label>
 <input id="productQty" type="number" placeholder="Enter quantity">
+
+<label>Buying price per unit (KES)</label>
+<input id="productBuyingPrice" type="number" min="0" step="0.01" placeholder="Enter buying price">
+
+<label>Selling price per unit (KES)</label>
+<input id="productSellingPrice" type="number" min="0" step="0.01" placeholder="Enter selling price">
 <button class="action" onclick="addStock()">Add Product</button>
 </div>
 <div class="card"><h3>Your Products</h3><div id="stockList"></div></div>
@@ -808,7 +814,7 @@ async function loadExpenses() {
 
   const { data, error } = await supabaseClient
     .from('expenses')
-    .select('amount')
+    .select('*')
     .eq('business_id', businessId)
     .order('created_at', { ascending: false });
 
@@ -817,9 +823,11 @@ async function loadExpenses() {
     return;
   }
 
-  expenses = (data || []).map(expense => Number(expense.amount));
+  expenseRecords = data || [];
+  expenses = expenseRecords.map(expense => Number(expense.amount));
+
   render();
-}
+    }
 async function addStock(){
   const name = document.getElementById('productName').value.trim();
   const qty = Number(document.getElementById('productQty').value);
@@ -1583,6 +1591,7 @@ function render(){
       <strong style="float:right">${p.qty} units</strong>
       ${p.qty <= 5 ? '<p style="color:red;font-weight:bold">LOW STOCK — Restock soon!</p>' : ''}
       <button onclick="editStock('${p.id}')">Edit</button>
+<button onclick="deleteStock('${p.id}')">Delete</button>
     </div>`).join('')
   : '<div class="empty">No products added yet.</div>';
 }

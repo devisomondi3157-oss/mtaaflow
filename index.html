@@ -1795,7 +1795,54 @@ function showDashboard() {
   document.getElementById('home').classList.add('active');
   window.scrollTo(0, 0);
 }
+async function showAccountSettings() {
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
 
+  document.getElementById('accountSettings').classList.add('active');
+
+  const emailDisplay = document.getElementById('accountEmail');
+  emailDisplay.textContent = 'Loading...';
+
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
+    emailDisplay.textContent = 'Could not load account details.';
+    return;
+  }
+
+  emailDisplay.textContent = data.user.email;
+  window.scrollTo(0, 0);
+}
+
+async function logoutUser() {
+  const confirmed = confirm('Are you sure you want to log out?');
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('Logout failed: ' + error.message);
+    return;
+  }
+
+  localStorage.removeItem('mfActiveBusiness');
+
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  const authPage = document.getElementById('auth');
+  authPage.style.display = 'block';
+  authPage.classList.add('active');
+
+  document.getElementById('authMessage').textContent =
+    'You have successfully logged out.';
+
+  window.scrollTo(0, 0);
+                  }
 async function createAnotherBusiness() {
   const name = document.getElementById('newBusinessName').value.trim();
   const type = document.getElementById('newBusinessType').value.trim();

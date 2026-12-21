@@ -1596,29 +1596,45 @@ function render(){
 
   document.getElementById('stockList').innerHTML = stock.length
   ? stock.map(p=>`<div class="entry">
-      ${escapeHTML(p.name)}
+      <strong>${escapeHTML(p.name)}</strong>
       <strong style="float:right">${p.qty} units</strong>
+      <p>Buying price: KES ${Number(p.buying_price || 0).toLocaleString()}</p>
+      <p>Selling price: KES ${Number(p.selling_price || 0).toLocaleString()}</p>
+      <p>Profit per unit: KES ${(Number(p.selling_price || 0) - Number(p.buying_price || 0)).toLocaleString()}</p>
       ${p.qty <= 5 ? '<p style="color:red;font-weight:bold">LOW STOCK — Restock soon!</p>' : ''}
       <button onclick="editStock('${p.id}')">Edit</button>
-<button onclick="deleteStock('${p.id}')">Delete</button>
+      <button onclick="deleteStock('${p.id}')">Delete</button>
     </div>`).join('')
   : '<div class="empty">No products added yet.</div>';
 }
 async function editStock(productId) {
-  const product = stock.find(p => p.id === productId);
+  const product = stock.find(p => String(p.id) === String(productId));
 
-  if (!product) return;
+  if (!product) {
+    alert('Product not found.');
+    return;
+  }
 
-  const newName = prompt('Enter product name:', product.name);
-  if (newName === null) return;
+  const name = prompt('Product name:', product.name);
+  if (name === null) return;
 
-  const newQtyText = prompt('Enter new quantity:', product.qty);
-  if (newQtyText === null) return;
+  const qtyInput = prompt('Quantity:', product.qty);
+  if (qtyInput === null) return;
 
-  const newQty = Number(newQtyText);
+  const buyingInput = prompt('Buying price per unit (KES):', product.buying_price || 0);
+  if (buyingInput === null) return;
 
-  if (!newName.trim() || !Number.isInteger(newQty) || newQty < 0) {
-    alert('Enter a valid product name and quantity.');
+  const sellingInput = prompt('Selling price per unit (KES):', product.selling_price || 0);
+  if (sellingInput === null) return;
+
+  const qty = Number(qtyInput);
+  const buyingPrice = Number(buyingInput);
+  const sellingPrice = Number(sellingInput);
+
+  if (!name.trim() || !Number.isInteger(qty) || qty < 0 ||
+      !Number.isFinite(buyingPrice) || buyingPrice < 0 ||
+      !Number.isFinite(sellingPrice) || sellingPrice < 0) {
+    alert('Please enter valid product details and prices.');
     return;
   }
 
@@ -1627,8 +1643,11 @@ async function editStock(productId) {
   const { error } = await supabaseClient
     .from('products')
     .update({
-      name: newName.trim(),
-      quantity: newQty
+      name: name.trim(),
+      quantity: qty,
+      buying_price: buyingPrice,
+      selling_price: sellingPrice,
+      unit_price: sellingPrice
     })
     .eq('id', productId)
     .eq('business_id', businessId);
@@ -1641,10 +1660,6 @@ async function editStock(productId) {
   alert('Product updated successfully!');
   await loadStock();
 }
-function escapeHTML(s){
-return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-render();
     
 async function registerUser() {
   const email = document.getElementById('authEmail').value.trim();

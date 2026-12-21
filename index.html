@@ -728,7 +728,7 @@ async function addExpense(){
 
   document.getElementById('expenseDescription').value = '';
   document.getElementById('expenseAmount').value = '';
-
+await loadExpenses();
   alert('Expense saved successfully!');
 }
     async function recordSalePayment(saleId) {

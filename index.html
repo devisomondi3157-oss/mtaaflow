@@ -470,7 +470,17 @@ const supabaseClient = window.supabase.createClient(
 let sales=JSON.parse(localStorage.getItem('mfSales')||'[]');
 let stock=JSON.parse(localStorage.getItem('mfStock')||'[]');
 let expenses=JSON.parse(localStorage.getItem('mfExpenses')||'[]');
+let expenseRecords = [];
 
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
 function save(){
 localStorage.setItem('mfSales',JSON.stringify(sales));
 localStorage.setItem('mfStock',JSON.stringify(stock));

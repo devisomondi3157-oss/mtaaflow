@@ -216,9 +216,23 @@ z-index:9999;">
 <section id="expenses" class="section">
 <h2>Expense Management</h2>
 <div class="card">
-<label>Expense amount (KES)</label>
-<input id="expenseAmount" type="number" placeholder="Enter amount">
-<button class="action" onclick="addExpense()">Record Expense</button>
+  <label>Expense description</label>
+  <input id="expenseDescription" type="text" placeholder="e.g. Transport, Rent">
+
+  <label>Expense category</label>
+  <select id="expenseCategory">
+    <option value="Transport">Transport</option>
+    <option value="Rent">Rent</option>
+    <option value="Electricity">Electricity</option>
+    <option value="Stock">Stock Purchase</option>
+    <option value="Salaries">Salaries</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <label>Expense amount (KES)</label>
+  <input id="expenseAmount" type="number" placeholder="Enter amount">
+
+  <button class="action" onclick="addExpense()">Record Expense</button>
 </div>
 <div class="card"><h3>Recent Expenses</h3><div id="expenseList"></div></div>
 </section>
@@ -661,8 +675,15 @@ document.getElementById('overdueCustomers').textContent = overdueCustomerIds.len
   : '<p>No overdue payments.</p>';
 }
 async function addExpense(){
+  const description = document.getElementById('expenseDescription').value.trim();
+  const category = document.getElementById('expenseCategory').value;
   const v = Number(document.getElementById('expenseAmount').value);
   const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!description) {
+    alert('Enter an expense description');
+    return;
+  }
 
   if (v <= 0 || !Number.isFinite(v)) {
     alert('Enter a valid amount');
@@ -678,8 +699,8 @@ async function addExpense(){
     .from('expenses')
     .insert({
       business_id: businessId,
-      description: 'Business expense',
-      category: 'General',
+      description: description,
+      category: category,
       amount: v,
       currency: 'KES'
     });
@@ -689,7 +710,9 @@ async function addExpense(){
     return;
   }
 
+  document.getElementById('expenseDescription').value = '';
   document.getElementById('expenseAmount').value = '';
+
   alert('Expense saved successfully!');
 }
     async function recordSalePayment(saleId) {

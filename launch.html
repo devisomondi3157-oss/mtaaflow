@@ -43,6 +43,7 @@ footer{background:#102235;color:#bdcbd4;text-align:center;padding:28px;font-size
   <a href="#founder" style="color:white;text-decoration:none;">Founder</a>
   <a href="#faq" style="color:white;text-decoration:none;">FAQ</a>
   <a href="#contact" style="color:#37d0aa;text-decoration:none;">Contact</a>
+  <a href="#feedback" style="color:white;text-decoration:none;">Feedback</a>
 </nav>
 
 <header id="home">
@@ -182,6 +183,27 @@ MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM
       <p>Email us at silverdevis3157@gmail.com.</p>
     </details>
   </div>
+</section>
+
+<section id="feedback" class="section">
+  <h2>MTAAFLOW Beta Feedback</h2>
+  <p>Help us improve MTAAFLOW. Share your experience, report a problem or suggest a feature.</p>
+
+  <form action="mailto:silverdevis3157@gmail.com" method="post" enctype="text/plain">
+    <label for="feedback-type">Feedback type</label>
+    <select id="feedback-type" name="Feedback type" required>
+      <option value="">Choose feedback type</option>
+      <option>Bug report</option>
+      <option>Feature request</option>
+      <option>General suggestion</option>
+      <option>Other</option>
+    </select>
+
+    <label for="feedback-message">Your message</label>
+    <textarea id="feedback-message" name="Message" rows="5" placeholder="Write your feedback here..." required></textarea>
+
+    <button type="submit">Submit Feedback</button>
+  </form>
 </section>
 
 </body>

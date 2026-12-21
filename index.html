@@ -828,6 +828,25 @@ async function loadExpenses() {
 
   render();
     }
+    async function deleteExpense(expenseId) {
+  if (!confirm('Are you sure you want to delete this expense?')) return;
+
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  const { error } = await supabaseClient
+    .from('expenses')
+    .delete()
+    .eq('id', expenseId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not delete expense: ' + error.message);
+    return;
+  }
+
+  alert('Expense deleted successfully!');
+  await loadExpenses();
+    }
 async function addStock(){
   const name = document.getElementById('productName').value.trim();
   const qty = Number(document.getElementById('productQty').value);
@@ -1590,9 +1609,16 @@ function render(){
     ? sales.map((v,i)=>`<div class="entry">Sale ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join('')
     : '<div class="empty">No sales recorded yet.</div>';
 
-  document.getElementById('expenseList').innerHTML = expenses.length
-    ? expenses.map((v,i)=>`<div class="entry">Expense ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join('')
-    : '<div class="empty">No expenses recorded yet.</div>';
+  document.getElementById('expenseList').innerHTML = expenseRecords.length
+  ? expenseRecords.map(e => `
+    <div class="entry">
+      <strong>${escapeHTML(e.description || 'Expense')}</strong>
+      <p>Category: ${escapeHTML(e.category || 'Other')}</p>
+      <p>Amount: ${money(Number(e.amount))}</p>
+      <button onclick="deleteExpense('${e.id}')">Delete</button>
+    </div>
+  `).join('')
+  : '<div class="empty">No expenses recorded yet.</div>';
 
   document.getElementById('stockList').innerHTML = stock.length
   ? stock.map(p=>`<div class="entry">

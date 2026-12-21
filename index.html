@@ -128,6 +128,13 @@ z-index:9999;">
   <button class="action" onclick="showBusinessSettings()">
   Business Settings
   </button>
+  <button class="action" onclick="showAccountSettings()">
+  My Account
+</button>
+
+<button class="action" onclick="logoutUser()">
+  Log Out
+</button>
 <div class="grid">
 <div class="card"><small>Total Sales</small><div class="number green" id="totalSales">KES 0</div></div>
 <div class="card"><small>Total Expenses</small><div class="number" id="totalExpenses">KES 0</div></div>
@@ -406,6 +413,24 @@ z-index:9999;">
     <p id="settingsMessage"></p>
   </div>
 </section>
+
+<section id="accountSettings" class="section">
+  <div class="card">
+    <h2>My Account</h2>
+
+    <p>Account Email:</p>
+    <p id="accountEmail">Loading...</p>
+
+    <button class="action" onclick="showDashboard()">
+      Back to Dashboard
+    </button>
+
+    <button class="action" onclick="logoutUser()">
+      Log Out
+    </button>
+  </div>
+</section>
+
 <footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

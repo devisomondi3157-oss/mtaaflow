@@ -1665,7 +1665,11 @@ async function loginUser() {
     msg.textContent = businessError.message;
     return;
   }
-
+if (businesses.length > 0) {
+  localStorage.setItem('mfActiveBusiness', businesses[0].id);
+} else {
+  localStorage.removeItem('mfActiveBusiness');
+}
   document.getElementById('auth').style.display = 'none';
   document.getElementById('auth').classList.remove('active');
 

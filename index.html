@@ -831,9 +831,12 @@ async function loadExpenses() {
 async function addStock(){
   const name = document.getElementById('productName').value.trim();
   const qty = Number(document.getElementById('productQty').value);
+  const buyingPrice = Number(document.getElementById('productBuyingPrice').value);
+  const sellingPrice = Number(document.getElementById('productSellingPrice').value);
 
-  if (!name || !Number.isInteger(qty) || qty < 0) {
-    alert('Enter a product and valid quantity');
+  if (!name || !Number.isInteger(qty) || qty < 0 ||
+      buyingPrice < 0 || sellingPrice < 0) {
+    alert('Enter valid product details and prices.');
     return;
   }
 
@@ -850,7 +853,9 @@ async function addStock(){
       business_id: businessId,
       name: name,
       quantity: qty,
-      unit_price: 0
+      buying_price: buyingPrice,
+      selling_price: sellingPrice,
+      unit_price: sellingPrice
     });
 
   if (error) {
@@ -860,9 +865,11 @@ async function addStock(){
 
   document.getElementById('productName').value = '';
   document.getElementById('productQty').value = '';
+  document.getElementById('productBuyingPrice').value = '';
+  document.getElementById('productSellingPrice').value = '';
 
   alert('Product saved successfully!');
-await loadStock();
+  await loadStock();
 }
 async function loadStock() {
   const businessId = localStorage.getItem('mfActiveBusiness');

@@ -1677,8 +1677,9 @@ if (businesses.length > 0) {
   document.getElementById('businessSetup').classList.remove('active');
 
   if (businesses.length > 0) {
-    document.getElementById('home').classList.add('active');
-  } else {
+  document.getElementById('home').classList.add('active');
+  await loadDashboard();
+} else {
     document.getElementById('businessSetup').classList.add('active');
   }
 

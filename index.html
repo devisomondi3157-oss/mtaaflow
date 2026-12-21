@@ -890,15 +890,17 @@ async function loadStock() {
   }
 
   stock = (data || []).map(product => ({
-  id: product.id,
-  name: product.name,
-  qty: product.quantity,
-  unit_price: product.unit_price,
-  sku: product.sku
-}));
+    id: product.id,
+    name: product.name,
+    qty: product.quantity,
+    unit_price: product.unit_price,
+    buying_price: product.buying_price,
+    selling_price: product.selling_price,
+    sku: product.sku
+  }));
 
   render();
-  }
+}
     async function loadDashboard() {
   await loadSales();
   await loadExpenses();

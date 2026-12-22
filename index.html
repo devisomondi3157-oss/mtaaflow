@@ -1950,7 +1950,19 @@ const activeBusiness =
   document.getElementById('existingBusinessDetails').textContent =
     'Location: ' + (activeBusiness.location || 'Not set') +
     ' | Currency: ' + (activeBusiness.currency || 'KES');
- } 
+
+  document.getElementById('editBusinessName').value =
+    activeBusiness.business_name || '';
+
+  document.getElementById('editBusinessType').value =
+    activeBusiness.business_type || '';
+
+  document.getElementById('editBusinessLocation').value =
+    activeBusiness.location || '';
+
+  document.getElementById('editBusinessCurrency').value =
+    activeBusiness.currency || 'KES';
+ }
 }
 
 

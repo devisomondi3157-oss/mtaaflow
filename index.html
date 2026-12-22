@@ -1828,13 +1828,18 @@ async function createBusiness() {
     return;
   }
 
-  const { error } = await supabaseClient
-    .from('businesses')
-    .insert({
-      owner_id: userData.user.id,
-      business_name: name,
-      business_type: type
-    });
+  const location = document.getElementById('businessLocation').value.trim();
+const currency = document.getElementById('businessCurrency').value;
+
+const { error } = await supabaseClient
+  .from('businesses')
+  .insert({
+    owner_id: userData.user.id,
+    business_name: name,
+    business_type: type,
+    location: location,
+    currency: currency
+  });
 
   if (error) {
     msg.textContent = error.message;

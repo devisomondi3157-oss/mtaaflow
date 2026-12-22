@@ -103,7 +103,19 @@ z-index:9999;">
 
     <input id="businessType" type="text"
       placeholder="Business type">
+<label>Business Location</label>
+<input id="businessLocation" type="text"
+  placeholder="e.g. Nairobi, Kenya">
 
+<label>Business Currency</label>
+<select id="businessCurrency">
+  <option value="KES">KES - Kenyan Shilling</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="UGX">UGX - Uganda Shilling</option>
+  <option value="TZS">TZS - Tanzania Shilling</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+</select>
     <button class="action" onclick="createBusiness()">
       Create Workspace
     </button>

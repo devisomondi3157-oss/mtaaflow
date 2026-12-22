@@ -1901,6 +1901,8 @@ async function showBusinessSettings() {
   window.scrollTo(0, 0);
 
   const display = document.getElementById('existingBusinessName');
+  const msg = document.getElementById('settingsMessage');
+
   display.textContent = 'Loading workspace...';
 
   const { data: userData, error: userError } =
@@ -1918,53 +1920,53 @@ async function showBusinessSettings() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    display.textContent = 'Could not load workspace: ' + error.message;
+    display.textContent = error.message;
     return;
   }
 
-  const names = [...new Set(
-    (businesses || []).map(b => b.business_name)
-  )];
+  const list = businesses || [];
 
-  display.textContent = names.length
-    ? names.join(', ')
+  display.textContent = list.length
+    ? list.map(b => b.business_name).join(', ')
     : 'No workspace found.';
+
   const selector = document.getElementById('businessSelector');
-selector.innerHTML = '<option value="">Select a business</option>';
+  selector.innerHTML = '<option value="">Select a business</option>';
 
-businesses.forEach(business => {
-  const option = document.createElement('option');
-  option.value = business.id;
-  option.textContent = business.business_name;
+  list.forEach(business => {
+    const option = document.createElement('option');
+    option.value = business.id;
+    option.textContent = business.business_name;
     selector.appendChild(option);
-});
+  });
 
-const activeBusiness =
-  businesses.find(b => b.id === localStorage.getItem('mfActiveBusiness'))
-  || businesses[0];
+  const activeBusiness =
+    list.find(b => b.id === localStorage.getItem('mfActiveBusiness'))
+    || list[0];
 
- if (activeBusiness) {
-  selector.value = activeBusiness.id;
-  localStorage.setItem('mfActiveBusiness', activeBusiness.id);
+  if (activeBusiness) {
+    selector.value = activeBusiness.id;
+    localStorage.setItem('mfActiveBusiness', activeBusiness.id);
 
-  document.getElementById('existingBusinessDetails').textContent =
-    'Location: ' + (activeBusiness.location || 'Not set') +
-    ' | Currency: ' + (activeBusiness.currency || 'KES');
+    document.getElementById('existingBusinessDetails').textContent =
+      'Location: ' + (activeBusiness.location || 'Not set') +
+      ' | Currency: ' + (activeBusiness.currency || 'KES');
 
-  document.getElementById('editBusinessName').value =
-    activeBusiness.business_name || '';
+    document.getElementById('editBusinessName').value =
+      activeBusiness.business_name || '';
 
-  document.getElementById('editBusinessType').value =
-    activeBusiness.business_type || '';
+    document.getElementById('editBusinessType').value =
+      activeBusiness.business_type || '';
 
-  document.getElementById('editBusinessLocation').value =
-    activeBusiness.location || '';
+    document.getElementById('editBusinessLocation').value =
+      activeBusiness.location || '';
 
-  document.getElementById('editBusinessCurrency').value =
-    activeBusiness.currency || 'KES';
- }
+    document.getElementById('editBusinessCurrency').value =
+      activeBusiness.currency || 'KES';
+  } else {
+    msg.textContent = 'Create your first business workspace.';
+  }
 }
-
 
 function showDashboard() {
   document.querySelectorAll('.section').forEach(section => {
@@ -2035,23 +2037,53 @@ window.showAccountSettings = showAccountSettings;
 window.logoutUser = logoutUser;
 async function updateBusinessProfile() {
   const businessId = localStorage.getItem('mfActiveBusiness');
-
-  const businessName = document.getElementById('editBusinessName').value.trim();
-  const businessType = document.getElementById('editBusinessType').value.trim();
-  const location = document.getElementById('editBusinessLocation').value.trim();
-  const currency = document.getElementById('editBusinessCurrency').value;
-
   const msg = document.getElementById('settingsMessage');
+
+  const businessName =
+    document.getElementById('editBusinessName').value.trim();
+
+  const businessType =
+    document.getElementById('editBusinessType').value.trim();
+
+  const location =
+    document.getElementById('editBusinessLocation').value.trim();
+
+  const currency =
+    document.getElementById('editBusinessCurrency').value;
 
   if (!businessId || !businessName) {
     msg.textContent = 'Select a business and enter its name.';
     return;
   }
 
-  const { data: userData } = await supabaseClient.auth.getUser();
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
 
-  if (!userData.user) {
+  if (userError || !userData.user) {
     msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: existing, error: checkError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id, business_name')
+      .eq('owner_id', userData.user.id);
+
+  if (checkError) {
+    msg.textContent = checkError.message;
+    return;
+  }
+
+  const normalizedName = businessName.toLowerCase().replace(/\s+/g, ' ');
+
+  const duplicate = (existing || []).some(b =>
+    b.id !== businessId &&
+    b.business_name.toLowerCase().replace(/\s+/g, ' ') === normalizedName
+  );
+
+  if (duplicate) {
+    msg.textContent = 'Another business already uses this name.';
     return;
   }
 
@@ -2097,8 +2129,8 @@ async function createAnotherBusiness() {
   const { data: existing, error: checkError } =
     await supabaseClient
       .from('businesses')
-      .select('id')
-      .eq('owner_id', userData.user.id)
+      .select('id, business_name')
+      .eq('owner_id', userData.user.id);
 
   if (checkError) {
     msg.textContent = checkError.message;
@@ -2107,14 +2139,14 @@ async function createAnotherBusiness() {
 
   const normalizedName = name.toLowerCase().replace(/\s+/g, ' ');
 
-const duplicate = (existing || []).some(business =>
-  business.business_name.toLowerCase().replace(/\s+/g, ' ') === normalizedName
-);
+  const duplicate = (existing || []).some(b =>
+    b.business_name.toLowerCase().replace(/\s+/g, ' ') === normalizedName
+  );
 
-if (duplicate) {
-  msg.textContent = 'This business already exists.';
-  return;
-}
+  if (duplicate) {
+    msg.textContent = 'This business already exists.';
+    return;
+  }
 
   const { error } = await supabaseClient
     .from('businesses')
@@ -2131,25 +2163,26 @@ if (duplicate) {
     return;
   }
 
-  msg.textContent = 'Business added successfully!';
   document.getElementById('newBusinessName').value = '';
   document.getElementById('newBusinessType').value = '';
   document.getElementById('newBusinessLocation').value = '';
   document.getElementById('newBusinessCurrency').value = 'KES';
 
   await showBusinessSettings();
+  msg.textContent = 'Business added successfully!';
 }
-    function switchBusiness() {
+
+  await showBusinessSettings();
+}
+    async function switchBusiness() {
   const selector = document.getElementById('businessSelector');
   const businessId = selector.value;
 
-  if (!businessId) {
-    return;
-  }
+  if (!businessId) return;
 
   localStorage.setItem('mfActiveBusiness', businessId);
 
-  showBusinessSettings();
+  await showBusinessSettings();
 
   alert('Business selected successfully!');
     }

@@ -2099,17 +2099,22 @@ async function createAnotherBusiness() {
       .from('businesses')
       .select('id')
       .eq('owner_id', userData.user.id)
-      .eq('business_name', name);
 
   if (checkError) {
     msg.textContent = checkError.message;
     return;
   }
 
-  if (existing.length > 0) {
-    msg.textContent = 'This business already exists.';
-    return;
-  }
+  const normalizedName = name.toLowerCase().replace(/\s+/g, ' ');
+
+const duplicate = (existing || []).some(business =>
+  business.business_name.toLowerCase().replace(/\s+/g, ' ') === normalizedName
+);
+
+if (duplicate) {
+  msg.textContent = 'This business already exists.';
+  return;
+}
 
   const { error } = await supabaseClient
     .from('businesses')

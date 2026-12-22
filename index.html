@@ -2065,15 +2065,7 @@ async function createAnotherBusiness() {
 
   localStorage.setItem('mfActiveBusiness', businessId);
 
-  const selectedBusiness = businessList.find(
-    business => business.id === businessId
-  );
-
-  if (selectedBusiness) {
-    document.getElementById('existingBusinessDetails').textContent =
-      'Location: ' + (selectedBusiness.location || 'Not set') +
-      ' | Currency: ' + (selectedBusiness.currency || 'KES');
-  }
+  showBusinessSettings();
 
   alert('Business selected successfully!');
     }

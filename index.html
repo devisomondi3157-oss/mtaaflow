@@ -435,6 +435,33 @@ z-index:9999;">
   Location: Not set | Currency: Not set
       </p>
     </div>
+    <h3>Edit Business Profile</h3>
+
+<label>Business Name</label>
+<input id="editBusinessName" type="text"
+placeholder="Business name">
+
+<label>Business Type</label>
+<input id="editBusinessType" type="text"
+placeholder="Business type">
+
+<label>Business Location</label>
+<input id="editBusinessLocation" type="text"
+placeholder="Business location">
+
+<label>Business Currency</label>
+<select id="editBusinessCurrency">
+  <option value="KES">KES - Kenyan Shilling</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="UGX">UGX - Uganda Shilling</option>
+  <option value="TZS">TZS - Tanzania Shilling</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+</select>
+
+<button class="action" onclick="updateBusinessProfile()">
+  Save Business Changes
+</button>
     <p>Manage your MTAAFLOW business workspaces.</p>
 
     <input id="newBusinessName" type="text" placeholder="New business name">

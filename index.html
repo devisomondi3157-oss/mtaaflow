@@ -431,6 +431,9 @@ z-index:9999;">
   <option value="">Select a business</option>
       </select>
   <p id="existingBusinessName">Loading workspace...</p>
+      <p id="existingBusinessDetails">
+  Location: Not set | Currency: Not set
+      </p>
     </div>
     <p>Manage your MTAAFLOW business workspaces.</p>
 
@@ -1883,7 +1886,7 @@ async function showBusinessSettings() {
 
   const { data: businesses, error } = await supabaseClient
     .from('businesses')
-    .select('id, business_name')
+    .select('id, business_name, location, currency') 
     .eq('owner_id', userData.user.id)
     .order('created_at', { ascending: false });
 
@@ -1913,10 +1916,14 @@ const activeBusiness =
   businesses.find(b => b.id === localStorage.getItem('mfActiveBusiness'))
   || businesses[0];
 
-if (activeBusiness) {
+ if (activeBusiness) {
   selector.value = activeBusiness.id;
   localStorage.setItem('mfActiveBusiness', activeBusiness.id);
-}
+
+  document.getElementById('existingBusinessDetails').textContent =
+    'Location: ' + (activeBusiness.location || 'Not set') +
+    ' | Currency: ' + (activeBusiness.currency || 'KES');
+ } 
 }
 
 
@@ -2057,6 +2064,16 @@ async function createAnotherBusiness() {
   }
 
   localStorage.setItem('mfActiveBusiness', businessId);
+
+  const selectedBusiness = businessList.find(
+    business => business.id === businessId
+  );
+
+  if (selectedBusiness) {
+    document.getElementById('existingBusinessDetails').textContent =
+      'Location: ' + (selectedBusiness.location || 'Not set') +
+      ' | Currency: ' + (selectedBusiness.currency || 'KES');
+  }
 
   alert('Business selected successfully!');
     }

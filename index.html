@@ -2033,7 +2033,47 @@ async function logoutUser() {
 window.showDashboard = showDashboard;
 window.showAccountSettings = showAccountSettings;
 window.logoutUser = logoutUser;
+async function updateBusinessProfile() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
 
+  const businessName = document.getElementById('editBusinessName').value.trim();
+  const businessType = document.getElementById('editBusinessType').value.trim();
+  const location = document.getElementById('editBusinessLocation').value.trim();
+  const currency = document.getElementById('editBusinessCurrency').value;
+
+  const msg = document.getElementById('settingsMessage');
+
+  if (!businessId || !businessName) {
+    msg.textContent = 'Select a business and enter its name.';
+    return;
+  }
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+
+  if (!userData.user) {
+    msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('businesses')
+    .update({
+      business_name: businessName,
+      business_type: businessType,
+      location: location,
+      currency: currency
+    })
+    .eq('id', businessId)
+    .eq('owner_id', userData.user.id);
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  await showBusinessSettings();
+  msg.textContent = 'Business profile updated successfully!';
+}
 async function createAnotherBusiness() {
   const name = document.getElementById('newBusinessName').value.trim();
   const type = document.getElementById('newBusinessType').value.trim();

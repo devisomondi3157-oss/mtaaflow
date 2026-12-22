@@ -436,6 +436,19 @@ z-index:9999;">
 
     <input id="newBusinessName" type="text" placeholder="New business name">
     <input id="newBusinessType" type="text" placeholder="Business type">
+    <label>Business Location</label>
+<input id="newBusinessLocation" type="text"
+placeholder="e.g. Nairobi, Kenya">
+
+<label>Business Currency</label>
+<select id="newBusinessCurrency">
+  <option value="KES">KES - Kenyan Shilling</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="UGX">UGX - Uganda Shilling</option>
+  <option value="TZS">TZS - Tanzania Shilling</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+</select>
 
     <button class="action" onclick="createAnotherBusiness()">
       Add Business
@@ -1978,6 +1991,8 @@ window.logoutUser = logoutUser;
 async function createAnotherBusiness() {
   const name = document.getElementById('newBusinessName').value.trim();
   const type = document.getElementById('newBusinessType').value.trim();
+  const location = document.getElementById('newBusinessLocation').value.trim();
+  const currency = document.getElementById('newBusinessCurrency').value;
   const msg = document.getElementById('settingsMessage');
 
   if (!name) {
@@ -2015,7 +2030,9 @@ async function createAnotherBusiness() {
     .insert({
       owner_id: userData.user.id,
       business_name: name,
-      business_type: type
+      business_type: type,
+      location: location,
+      currency: currency
     });
 
   if (error) {
@@ -2026,7 +2043,11 @@ async function createAnotherBusiness() {
   msg.textContent = 'Business added successfully!';
   document.getElementById('newBusinessName').value = '';
   document.getElementById('newBusinessType').value = '';
-    }
+  document.getElementById('newBusinessLocation').value = '';
+  document.getElementById('newBusinessCurrency').value = 'KES';
+
+  await showBusinessSettings();
+}
     function switchBusiness() {
   const selector = document.getElementById('businessSelector');
   const businessId = selector.value;

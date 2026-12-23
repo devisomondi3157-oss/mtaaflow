@@ -1,0 +1,2393 @@
+
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102235">
+  <link rel="manifest" href="manifest.json">
+<title>MTAAFLOW Business OS</title>
+  <meta name="application-version" content="1.0.0">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f8;color:#172b40}
+header{background:#102235;color:white;padding:24px 20px;border-radius:0 0 22px 22px}
+.brand{color:#37d0aa;font-size:24px;font-weight:800;letter-spacing:1px}
+header p{color:#c5d2dc;font-size:13px}
+main{padding:18px;max-width:850px;margin:auto}
+h2{font-size:20px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+
+@media(max-width:480px){
+  main{padding:12px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:14px}
+  header{padding:20px 15px}
+}
+.card{background:white;padding:17px;border-radius:15px;margin-bottom:12px;box-shadow:0 3px 12px #1022350b}
+.card small{color:#778696}
+.number{font-size:22px;font-weight:800;margin-top:9px}
+.green{color:#079d7d}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px 0}
+nav button{border:0;padding:12px 15px;border-radius:10px;background:#e2e9ed;white-space:nowrap;font-weight:bold;color:#263c50}
+nav button.active{background:#102235;color:white}
+.section{display:none}
+.section.active{display:block}
+input{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #d5dfe5;border-radius:9px;font-size:15px}
+.action{background:#079d7d;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;width:100%;margin-bottom:12px}
+.entry{padding:13px 0;border-bottom:1px solid #e9eef1}
+.empty{color:#8996a2;text-align:center;padding:20px}
+footer{text-align:center;color:#8996a2;padding:20px;font-size:11px}
+</style>
+</head>
+<body>
+  <div id="splashScreen" style="
+position:fixed;
+inset:0;
+background:#102235;
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:9999;">
+
+<div style="font-size:38px;font-weight:800;color:#37d0aa;">
+✦ MTAAFLOW
+</div>
+
+<p>BUSINESS OPERATING SYSTEM</p>
+<p style="color:#37d0aa;">Your business, in flow.</p>
+
+  </div>
+  <div id="connectionStatus" style="
+  display:none;
+  background:#b45309;
+  color:white;
+  text-align:center;
+  padding:8px;
+  font-size:13px;
+  font-weight:bold;">
+  You are offline. Connect to the internet to sync your business data.
+  </div>
+<header>
+<div class="brand">✦ MTAAFLOW</div>
+<p>BUSINESS OPERATING SYSTEM</p>
+<h2 style="color:white">Your business, in flow.</h2>
+<p>Manage your business from one place.</p>
+</header>
+<section id="auth" class="section active">
+  <div class="card">
+    <h2>Welcome to MTAAFLOW</h2>
+    <p>Sign in or create your business account.</p>
+
+    <input id="authEmail" type="email" placeholder="Email address">
+    <input id="authPassword" type="password" placeholder="Password">
+
+    <button class="action" onclick="registerUser()">Create Account</button>
+    <button class="action" onclick="loginUser()">Login</button>
+    <p id="authMessage"></p>
+  </div>
+</section>
+  <section id="businessSetup" class="section">
+  <div class="card">
+    <h2>Create Your Business Workspace</h2>
+    <p>Set up your business to get started.</p>
+
+    <input id="businessName" type="text"
+      placeholder="Business name">
+
+    <input id="businessType" type="text"
+      placeholder="Business type">
+<label>Business Location</label>
+<input id="businessLocation" type="text"
+  placeholder="e.g. Nairobi, Kenya">
+
+<label>Business Currency</label>
+<select id="businessCurrency">
+  <option value="KES">KES - Kenyan Shilling</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="UGX">UGX - Uganda Shilling</option>
+  <option value="TZS">TZS - Tanzania Shilling</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+</select>
+    <button class="action" onclick="createBusiness()">
+      Create Workspace
+    </button>
+
+    <p id="businessMessage"></p>
+  </div>
+  </section>
+<main>
+<nav>
+<button class="active" onclick="show('home',this)">Overview</button>
+<button onclick="show('sales',this)">Sales</button>
+<button onclick="show('stock',this)">Inventory</button>
+<button onclick="show('expenses',this)">Expenses</button>
+<button onclick="show('customers',this)">Customers</button>
+  <button onclick="show('reports',this)">Reports</button>
+  <button onclick="show('analytics',this)">Analytics</button>
+  <button onclick="show('staff',this)">Staff Management</button>
+</nav>
+
+<section id="home" class="section active">
+<h2>Business Dashboard</h2>
+  <button class="action" onclick="showBusinessSettings()">
+  Business Settings
+  </button>
+  <button class="action" onclick="showAccountSettings()">
+  My Account
+</button>
+
+<button class="action" onclick="logoutUser()">
+  Log Out
+</button>
+  <p id="sampleDataNotice" style="display:none;background:#fff3cd;color:#856404;padding:10px;border-radius:6px;font-weight:bold;text-align:center;">
+  SAMPLE DATA — Demonstration figures, not actual business records.
+  </p>
+<div class="grid">
+<div class="card"><small>Total Sales</small><div class="number green" id="totalSales">KES 0</div></div>
+<div class="card"><small>Total Expenses</small><div class="number" id="totalExpenses">KES 0</div></div>
+<div class="card"><small>Products</small><div class="number" id="totalStock">0</div></div>
+<div class="card"><small>Net Balance</small><div class="number" id="balance">KES 0</div></div>
+</div>
+<div class="card">
+  <div class="card">
+  <h3>Credit & Overdue Payments</h3>
+
+  <p>Total Outstanding Credit</p>
+  <div class="number" id="totalCredit">KES 0</div>
+
+  <p>Total Overdue Payments</p>
+  <div class="number" id="totalOverdue">KES 0</div>
+
+  <p>Customers with Overdue Balances</p>
+  <div class="number" id="overdueCustomers">0</div>
+
+  <h3>Overdue Customer List</h3>
+  <div id="overdueList"></div>
+  </div>
+<h3>Welcome to MTAAFLOW</h3>
+<p>Manage sales, monitor stock and track business expenses.</p>
+<p class="green">One platform. Every business.</p>
+</div>
+</section>
+
+<section id="sales" class="section">
+<h2>Sales Management</h2>
+<div class="card">
+  <label>Select customer</label>
+<select id="saleCustomer">
+<option value="">Walk-in customer</option>
+</select>
+<label>Sale amount (KES)</label>
+<input type="number" id="saleAmount" placeholder="Enter sale amount">
+
+<label>Payment status</label>
+<select id="salePaymentStatus">
+  <option value="Paid">Paid in Full</option>
+  <option value="Partial">Partially Paid</option>
+  <option value="Credit">Credit (Not Yet Paid)</option>
+</select>
+
+<label>Amount received (KES)</label>
+<input type="number" id="saleAmountPaid" placeholder="Enter amount received" min="0">
+  <label>Payment method</label>
+<select id="salePaymentMethod">
+  <option value="Cash">Cash</option>
+  <option value="M-Pesa">M-Pesa</option>
+  <option value="Bank Transfer">Bank Transfer</option>
+</select>
+  <small style="color:#079d7d">
+  M-Pesa integration: Sandbox configured — testing only.
+  </small>
+<label>Payment due date</label>
+<input type="date" id="saleDueDate">
+<button class="action" onclick="addSale()">Record Sale</button>
+</div>
+<div class="card"><h3>Recent Sales</h3><div id="salesList"></div></div>
+</section>
+
+<section id="stock" class="section">
+<h2>Inventory Management</h2>
+<div class="card">
+<label>Product name</label>
+<input id="productName" placeholder="Enter product name">
+<label>Quantity</label>
+<input id="productQty" type="number" placeholder="Enter quantity">
+
+<label>Buying price per unit (KES)</label>
+<input id="productBuyingPrice" type="number" min="0" step="0.01" placeholder="Enter buying price">
+
+<label>Selling price per unit (KES)</label>
+<input id="productSellingPrice" type="number" min="0" step="0.01" placeholder="Enter selling price">
+<button class="action" onclick="addStock()">Add Product</button>
+</div>
+<div class="card"><h3>Your Products</h3><div id="stockList"></div></div>
+</section>
+
+<section id="expenses" class="section">
+<h2>Expense Management</h2>
+<div class="card">
+  <label>Expense description</label>
+  <input id="expenseDescription" type="text" placeholder="e.g. Transport, Rent">
+
+  <label>Expense category</label>
+  <select id="expenseCategory">
+    <option value="Transport">Transport</option>
+    <option value="Rent">Rent</option>
+    <option value="Electricity">Electricity</option>
+    <option value="Stock">Stock Purchase</option>
+    <option value="Salaries">Salaries</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <label>Expense amount (KES)</label>
+  <input id="expenseAmount" type="number" placeholder="Enter amount">
+
+  <button class="action" onclick="addExpense()">Record Expense</button>
+</div>
+<div class="card"><h3>Recent Expenses</h3><div id="expenseList"></div></div>
+</section>
+  <section id="customers" class="section">
+  <h2>Customer Management</h2>
+
+  <div class="card">
+    <label>Customer name</label>
+    <input id="customerName" placeholder="Enter customer name">
+
+    <label>Phone number</label>
+    <input id="customerPhone" placeholder="Enter phone number">
+
+    <button class="action" onclick="addCustomer()">
+      Add Customer
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Your Customers</h3>
+    <div id="customersList"></div>
+    <div id="customerStatements"></div>
+    <div id="customerPaymentHistory"></div>
+    <div class="card">
+  <h3>Record Customer Payment</h3>
+
+  <label>Select customer</label>
+  <select id="paymentCustomer">
+    <option value="">Select customer</option>
+  </select>
+
+  <label>Payment amount (KES)</label>
+  <input type="number" id="paymentAmount" placeholder="Enter payment amount">
+
+  <label>Payment method</label>
+  <select id="paymentMethod">
+    <option value="Cash">Cash</option>
+    <option value="M-Pesa">M-Pesa</option>
+    <option value="Bank Transfer">Bank Transfer</option>
+  </select>
+
+  <button class="action" onclick="addCustomerPayment()">Record Payment</button>
+    </div>
+  </div>
+    <div class="card">
+  <h3>Customer Account Summary</h3>
+  <div id="customerSummary"></div>
+    </div>
+  </section>
+  <section id="reports" class="section">
+  <h2>Professional Business Reports</h2>
+
+  <div class="card">
+    <h3>Report Period</h3>
+
+    <label>Start date</label>
+    <input type="date" id="reportStartDate">
+
+    <label>End date</label>
+    <input type="date" id="reportEndDate">
+
+    <button class="action" onclick="loadReports()">
+      Generate Report
+    </button>
+    <button class="action" onclick="exportReportsPDF()">
+  Download PDF
+</button>
+
+<button class="action" onclick="exportReportsExcel()">
+  Download Excel
+</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <small>Total Sales</small>
+      <div class="number green" id="reportSales">KES 0</div>
+    </div>
+
+    <div class="card">
+      <small>Payments Received</small>
+      <div class="number" id="reportReceived">KES 0</div>
+    </div>
+
+    <div class="card">
+      <small>Total Expenses</small>
+      <div class="number" id="reportExpenses">KES 0</div>
+    </div>
+
+    <div class="card">
+      <small>Net Cash Flow</small>
+      <div class="number" id="reportBalance">KES 0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Outstanding Credit</h3>
+    <div class="number" id="reportCredit">KES 0</div>
+  </div>
+
+  <div class="card">
+    <h3>Report Details</h3>
+    <div id="reportDetails"></div>
+  </div>
+  </section>
+  <section id="analytics" class="section">
+  <h2>Business Analytics</h2>
+
+  <div class="card">
+    <h3>Sales Performance</h3>
+    <div class="card">
+  <h3>M-Pesa Sandbox Activity</h3>
+  <p>Integration mode: Sandbox</p>
+  <p>Callback test: Successful</p>
+  <p>Payment requests: Not initiated</p>
+  <p>Live transactions: Disabled</p>
+    </div>
+    <canvas id="salesChart"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>Expenses Overview</h3>
+    <canvas id="expensesChart"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card">
+  <h3>M-Pesa Sandbox Status</h3>
+  <p style="color:#079d7d;font-weight:bold">Configured</p>
+  <p>Daraja sandbox credentials detected in Supabase.</p>
+  <p>Mode: Testing only</p>
+  <p>Live payments: Not enabled</p>
+    </div>
+    <h3>Profit Overview</h3>
+    <canvas id="profitChart"></canvas>
+    <div class="card">
+  <h3>M-Pesa Sandbox Test History</h3>
+  <p>Transaction records will appear here.</p>
+  <p>Status: No sandbox payment requests recorded.</p>
+  <p>Note: Callback tests are not proof of payment.</p>
+    </div>
+  </div>
+  </section>
+  <section id="staff" class="section">
+  <h2>Staff Management</h2>
+
+  <div class="card">
+    <h3>Business Team</h3>
+    <div class="form-group">
+  <label for="staffEmail">Staff Email Address</label>
+  <input type="email" id="staffEmail" placeholder="Enter staff email">
+</div>
+
+<div class="form-group">
+  <label for="staffRole">Assign Role</label>
+  <select id="staffRole">
+    <option value="manager">Manager</option>
+    <option value="cashier">Cashier</option>
+    <option value="inventory_staff">Inventory Staff</option>
+    <option value="viewer">Viewer</option>
+  </select>
+</div>
+    <p>Manage your business staff and their access permissions.</p>
+    <p id="staffMessage"></p>
+    <button onclick="addStaff()">Add Staff</button>
+    <div id="staffList">
+      <p class="empty">Staff members will appear here.</p>
+    </div>
+  </div>
+  </section>
+</main>
+<section id="businessSettings" class="section">
+  <div class="card">
+    <h2>Business Settings</h2>
+    <div class="card">
+  <h3>Your Existing Workspace</h3>
+      <select id="businessSelector" onchange="switchBusiness()">
+  <option value="">Select a business</option>
+      </select>
+  <p id="existingBusinessName">Loading workspace...</p>
+      <p id="existingBusinessDetails">
+  Location: Not set | Currency: Not set
+      </p>
+    </div>
+    <h3>Edit Business Profile</h3>
+
+<label>Business Name</label>
+<input id="editBusinessName" type="text"
+placeholder="Business name">
+
+<label>Business Type</label>
+<input id="editBusinessType" type="text"
+placeholder="Business type">
+
+<label>Business Location</label>
+<input id="editBusinessLocation" type="text"
+placeholder="Business location">
+
+<label>Business Currency</label>
+<select id="editBusinessCurrency">
+  <option value="KES">KES - Kenyan Shilling</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="UGX">UGX - Uganda Shilling</option>
+  <option value="TZS">TZS - Tanzania Shilling</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+</select>
+
+<button class="action" onclick="updateBusinessProfile()">
+  Save Business Changes
+</button>
+    <p>Manage your MTAAFLOW business workspaces.</p>
+
+    <input id="newBusinessName" type="text" placeholder="New business name">
+    <input id="newBusinessType" type="text" placeholder="Business type">
+    <label>Business Location</label>
+<input id="newBusinessLocation" type="text"
+placeholder="e.g. Nairobi, Kenya">
+
+<label>Business Currency</label>
+<select id="newBusinessCurrency">
+  <option value="KES">KES - Kenyan Shilling</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="UGX">UGX - Uganda Shilling</option>
+  <option value="TZS">TZS - Tanzania Shilling</option>
+  <option value="GBP">GBP - British Pound</option>
+  <option value="EUR">EUR - Euro</option>
+</select>
+
+    <button class="action" onclick="createAnotherBusiness()">
+      Add Business
+    </button>
+
+    <button class="action" onclick="showDashboard()">
+      Back to Dashboard
+    </button>
+
+    <p id="settingsMessage"></p>
+  </div>
+</section>
+
+<section id="accountSettings" class="section">
+  <div class="card">
+    <h2>My Account</h2>
+
+    <p>Account Email:</p>
+    <p id="accountEmail">Loading...</p>
+
+    <button class="action" onclick="showDashboard()">
+      Back to Dashboard
+    </button>
+
+    <button class="action" onclick="logoutUser()">
+      Log Out
+    </button>
+  </div>
+</section>
+
+<footer>MTAAFLOW © 2026 · BUSINESS OPERATING SYSTEM</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+const SUPABASE_URL = "https://ufqkwgvfvmsnynzgqjap.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmcWt3Z3Zmdm1zbnluemdxamFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MTI2MDksImV4cCI6MjExMTI4ODYwOX0.-LKK6tKNPXpRhuAruxJnJ5It9asQC6lC9Geb0WsJsqk";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+let sales=JSON.parse(localStorage.getItem('mfSales')||'[]');
+let stock=JSON.parse(localStorage.getItem('mfStock')||'[]');
+let expenses=JSON.parse(localStorage.getItem('mfExpenses')||'[]');
+let expenseRecords = [];
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+function save(){
+localStorage.setItem('mfSales',JSON.stringify(sales));
+localStorage.setItem('mfStock',JSON.stringify(stock));
+localStorage.setItem('mfExpenses',JSON.stringify(expenses));
+render();
+}
+
+function money(n){
+return 'KES '+Number(n).toLocaleString('en-KE');
+}
+
+function show(id,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (id === 'stock') {
+    loadStock();
+  }
+
+  if (id === 'sales') {
+    loadSales();
+  }
+
+  if (id === 'sales') {
+  loadCustomers();
+  }
+
+  if (id === 'expenses') {
+    loadExpenses();
+  }
+
+  if (id === 'home') {
+    loadDashboard();
+  }
+  if (id === 'customers') {
+  loadCustomers();
+  }
+  if (id === 'reports') {
+  loadReports();
+  }
+  if (id === 'analytics') {
+  loadAnalytics();
+  }
+  if (id === 'staff') {
+  loadStaff();
+  }
+}
+
+async function addSale(){
+  const v = Number(document.getElementById('saleAmount').value);
+    const amountPaid = Number(document.getElementById('saleAmountPaid').value || 0);
+  const paymentMethod = document.getElementById('salePaymentMethod').value;
+  const paymentStatus = document.getElementById('salePaymentStatus').value;
+  const dueDate = document.getElementById('saleDueDate').value;
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (v <= 0 || !Number.isFinite(v)) {
+  alert('Enter a valid sale amount');
+  return;
+}
+
+if (!Number.isFinite(amountPaid) || amountPaid < 0 || amountPaid > v) {
+  alert('Amount received cannot be negative or exceed the sale amount.');
+  return;
+}
+
+if (
+  (paymentStatus === 'Paid' && amountPaid !== v) ||
+  (paymentStatus === 'Partial' && (amountPaid <= 0 || amountPaid >= v)) ||
+  (paymentStatus === 'Credit' && amountPaid !== 0)
+) {
+  alert('Check the payment status and amount received.');
+  return;
+}
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: newSale, error } = await supabaseClient
+    .from('sales')
+.insert({
+  business_id: businessId,
+  customer_id: document.getElementById('saleCustomer').value || null,
+  amount: v,
+  payment_status: paymentStatus,
+amount_paid: amountPaid,
+  due_date: dueDate || null,
+  currency: 'KES'
+}).select('id').single();
+
+  if (error) {
+    alert('Could not save sale: ' + error.message);
+    return;
+  }
+if (amountPaid > 0) {
+  const { error: initialPaymentError } = await supabaseClient
+    .from('sale_payments')
+    .insert({
+  business_id: businessId,
+  sale_id: newSale.id,
+  amount: amountPaid,
+  payment_method: paymentMethod
+});
+
+  if (initialPaymentError) {
+    alert('Sale saved, but initial payment history could not be saved: ' + initialPaymentError.message);
+  }
+}
+  document.getElementById('saleAmount').value = '';
+    document.getElementById('saleAmountPaid').value = '';
+  document.getElementById('saleDueDate').value = '';
+  alert('Sale saved successfully!');
+                     }
+async function loadSales() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('sales')
+    .select('id, amount, amount_paid, payment_status, due_date, customer_id, customers(customer_name)')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('Could not load sales: ' + error.message);
+    return;
+  }
+const { data: paymentHistory, error: historyError } = await supabaseClient
+  .from('sale_payments')
+  .select('sale_id, amount, payment_method, created_at')
+  .eq('business_id', businessId)
+  .order('created_at', { ascending: false });
+
+if (historyError) {
+  alert('Could not load payment history: ' + historyError.message);
+  return;
+}
+  sales = (data || []).map(sale => Number(sale.amount));
+
+  render();
+
+  document.getElementById('salesList').innerHTML = (data || []).map((sale, i) => `
+    <div class="entry">
+      <strong>${sale.customers?.customer_name || 'Walk-in customer'}</strong>
+      <p>Payment status: ${escapeHTML(sale.payment_status || 'Paid')}</p>
+      <p>Due date: ${sale.due_date ? new Date(sale.due_date + 'T00:00:00').toLocaleDateString() : 'Not set'}</p>
+      <p>Amount received: ${money(Number(sale.amount_paid || 0))}</p>
+<p>Outstanding: ${money(Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)))}</p>
+${Number(sale.amount) > Number(sale.amount_paid || 0) ? `<button class="action" onclick="recordSalePayment('${sale.id}', ${Number(sale.amount) - Number(sale.amount_paid || 0)})">Record Payment</button>` : ''}
+      <button type="button" onclick="editSale('${sale.id}')">Edit Sale</button>
+      <button type="button" onclick="deleteSale('${sale.id}')">Delete Sale</button>
+${sale.due_date &&
+  sale.due_date < new Date().toISOString().slice(0, 10) &&
+  Number(sale.amount_paid || 0) < Number(sale.amount)
+  ? '<p style="color:red;font-weight:bold">OVERDUE</p>'
+  : ''}
+      <p>Sale ${i + 1}</p>
+      ${(paymentHistory || []).filter(payment => payment.sale_id === sale.id).length
+  ? `<div>
+      <strong>Payment History</strong>
+      ${(paymentHistory || [])
+        .filter(payment => payment.sale_id === sale.id)
+        .map(payment => `
+        <p>${new Date(payment.created_at).toLocaleDateString()} — ${money(Number(payment.amount))} — ${escapeHTML(payment.payment_method || 'Not specified')}</p>
+        `).join('')}
+    </div>`
+  : ''}
+      <strong>${money(Number(sale.amount))}</strong>
+    </div>
+  `).join('');
+  const today = new Date().toISOString().slice(0, 10);
+
+const totalOutstanding = (data || []).reduce(
+  (total, sale) => total + Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)), 0
+);
+
+const overdueSales = (data || []).filter(sale =>
+  sale.due_date &&
+  sale.due_date < today &&
+  Number(sale.amount_paid || 0) < Number(sale.amount)
+);
+
+const totalOverdue = overdueSales.reduce(
+  (total, sale) => total + Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)), 0
+);
+
+const overdueCustomerIds = [...new Set(
+  overdueSales.filter(sale => sale.customer_id).map(sale => sale.customer_id)
+)];
+
+document.getElementById('totalCredit').textContent = money(totalOutstanding);
+document.getElementById('totalOverdue').textContent = money(totalOverdue);
+document.getElementById('overdueCustomers').textContent = overdueCustomerIds.length;
+  document.getElementById('overdueList').innerHTML = overdueSales.length
+  ? overdueSales.map(sale => `
+      <div class="entry">
+        <strong>${escapeHTML(sale.customers?.customer_name || 'Walk-in customer')}</strong>
+        <p>Outstanding: ${money(Math.max(0, Number(sale.amount) - Number(sale.amount_paid || 0)))}</p>
+        <p>Due date: ${new Date(sale.due_date + 'T00:00:00').toLocaleDateString()}</p>
+      </div>
+    `).join('')
+  : '<p>No overdue payments.</p>';
+}
+async function addExpense(){
+  const description = document.getElementById('expenseDescription').value.trim();
+  const category = document.getElementById('expenseCategory').value;
+  const v = Number(document.getElementById('expenseAmount').value);
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!description) {
+    alert('Enter an expense description');
+    return;
+  }
+
+  if (v <= 0 || !Number.isFinite(v)) {
+    alert('Enter a valid amount');
+    return;
+  }
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('expenses')
+    .insert({
+      business_id: businessId,
+      description: description,
+      category: category,
+      amount: v,
+      currency: 'KES'
+    });
+
+  if (error) {
+    alert('Could not save expense: ' + error.message);
+    return;
+  }
+
+  document.getElementById('expenseDescription').value = '';
+  document.getElementById('expenseAmount').value = '';
+await loadExpenses();
+  alert('Expense saved successfully!');
+}
+    async function recordSalePayment(saleId) {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: sale, error: saleError } = await supabaseClient
+    .from('sales')
+    .select('amount, amount_paid')
+    .eq('id', saleId)
+    .eq('business_id', businessId)
+    .single();
+
+  if (saleError || !sale) {
+    alert('Could not find this sale.');
+    return;
+  }
+
+  const totalAmount = Number(sale.amount);
+  const currentPaid = Number(sale.amount_paid || 0);
+  const outstanding = Math.max(0, totalAmount - currentPaid);
+
+  if (outstanding <= 0) {
+    alert('This sale is already fully paid.');
+    return;
+  }
+
+  const input = prompt('Outstanding: ' + money(outstanding) + '. Enter payment received (KES):');
+
+  if (input === null) return;
+
+  const payment = Number(input);
+
+  if (!Number.isFinite(payment) || payment <= 0 || payment > outstanding) {
+    alert('Enter a valid payment not exceeding the outstanding balance.');
+    return;
+  }
+const paymentMethod = prompt(
+  'Enter payment method: Cash, M-Pesa, or Bank Transfer'
+);
+
+if (!paymentMethod) return;
+
+const allowedMethods = ['Cash', 'M-Pesa', 'Bank Transfer'];
+
+if (!allowedMethods.includes(paymentMethod.trim())) {
+  alert('Please enter Cash, M-Pesa, or Bank Transfer.');
+  return;
+}
+  const newPaid = currentPaid + payment;
+
+  const { error } = await supabaseClient
+    .from('sales')
+    .update({
+      amount_paid: newPaid,
+      payment_status: newPaid >= totalAmount ? 'Paid' : 'Partial'
+    })
+    .eq('id', saleId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not update payment: ' + error.message);
+    return;
+  }
+const { error: historyError } = await supabaseClient
+ .from('sale_payments')
+.insert({
+  business_id: businessId,
+  sale_id: saleId,
+  amount: payment,
+  payment_method: paymentMethod.trim()
+}); 
+
+if (historyError) {
+  alert('Payment updated, but history could not be saved: ' + historyError.message);
+  return;
+}
+  alert('Payment recorded successfully!');
+  await loadSales();
+  await loadCustomers();
+    }
+async function editSale(saleId) {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: sale, error: fetchError } = await supabaseClient
+    .from('sales')
+    .select('id, amount, amount_paid, due_date')
+    .eq('id', saleId)
+    .eq('business_id', businessId)
+    .single();
+
+  if (fetchError || !sale) {
+    alert('Could not find this sale: ' + (fetchError?.message || 'Sale not found.'));
+    return;
+  }
+
+  const amountInput = prompt('Sale amount (KES):', sale.amount);
+  if (amountInput === null) return;
+  const newAmount = Number(amountInput);
+  const paid = Number(sale.amount_paid || 0);
+  if (!Number.isFinite(newAmount) || newAmount <= 0 || newAmount < paid) {
+    alert('Enter a valid sale amount that is not less than the amount already received (' + money(paid) + ').');
+    return;
+  }
+
+  const dueDateInput = prompt('Payment due date (YYYY-MM-DD). Leave blank for no due date:', sale.due_date || '');
+  if (dueDateInput === null) return;
+  const dueDate = dueDateInput.trim();
+  if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+    alert('Enter the due date in YYYY-MM-DD format, or leave it blank.');
+    return;
+  }
+
+  const paymentStatus = paid >= newAmount ? 'Paid' : (paid > 0 ? 'Partial' : 'Credit');
+  const { error } = await supabaseClient
+    .from('sales')
+    .update({ amount: newAmount, due_date: dueDate || null, payment_status: paymentStatus })
+    .eq('id', saleId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not update sale: ' + error.message);
+    return;
+  }
+
+  alert('Sale updated successfully!');
+  await loadSales();
+  await loadCustomers();
+}
+
+async function deleteSale(saleId) {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  if (!confirm('Delete this sale and its linked payment history? This cannot be undone.')) return;
+
+  // Delete the sale first. The database must cascade-delete linked sale_payments;
+  // if it does not, the database rejects this request and the records remain intact.
+  const { error } = await supabaseClient
+    .from('sales')
+    .delete()
+    .eq('id', saleId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not delete sale. The sale and payment history have been kept. Database message: ' + error.message);
+    return;
+  }
+
+  alert('Sale deleted successfully!');
+  await loadSales();
+  await loadCustomers();
+}
+
+async function loadExpenses() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('expenses')
+    .select('*')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('Could not load expenses: ' + error.message);
+    return;
+  }
+
+  expenseRecords = data || [];
+  expenses = expenseRecords.map(expense => Number(expense.amount));
+
+  render();
+    }
+    async function deleteExpense(expenseId) {
+  if (!confirm('Are you sure you want to delete this expense?')) return;
+
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  const { error } = await supabaseClient
+    .from('expenses')
+    .delete()
+    .eq('id', expenseId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not delete expense: ' + error.message);
+    return;
+  }
+
+  alert('Expense deleted successfully!');
+  await loadExpenses();
+    }
+async function addStock(){
+  const name = document.getElementById('productName').value.trim();
+  const qty = Number(document.getElementById('productQty').value);
+  const buyingPrice = Number(document.getElementById('productBuyingPrice').value);
+  const sellingPrice = Number(document.getElementById('productSellingPrice').value);
+
+  if (!name || !Number.isInteger(qty) || qty < 0 ||
+      buyingPrice < 0 || sellingPrice < 0) {
+    alert('Enter valid product details and prices.');
+    return;
+  }
+
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('products')
+    .insert({
+      business_id: businessId,
+      name: name,
+      quantity: qty,
+      buying_price: buyingPrice,
+      selling_price: sellingPrice,
+      unit_price: sellingPrice
+    });
+
+  if (error) {
+    alert('Could not save product: ' + error.message);
+    return;
+  }
+
+  document.getElementById('productName').value = '';
+  document.getElementById('productQty').value = '';
+  document.getElementById('productBuyingPrice').value = '';
+  document.getElementById('productSellingPrice').value = '';
+
+  alert('Product saved successfully!');
+  await loadStock();
+}
+async function loadStock() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('*')
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not load products: ' + error.message);
+    return;
+  }
+
+  stock = (data || []).map(product => ({
+    id: product.id,
+    name: product.name,
+    qty: product.quantity,
+    unit_price: product.unit_price,
+    buying_price: product.buying_price,
+    selling_price: product.selling_price,
+    sku: product.sku
+  }));
+
+  render();
+}
+    async function loadDashboard() {
+  await loadSales();
+  await loadExpenses();
+  await loadStock();
+    }
+    async function addCustomer() {
+  const name = document.getElementById('customerName').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!name) {
+    alert('Enter customer name');
+    return;
+  }
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('customers')
+    .insert({
+      business_id: businessId,
+      customer_name: name,
+      phone: phone
+    });
+
+  if (error) {
+    alert('Could not save customer: ' + error.message);
+    return;
+  }
+
+  document.getElementById('customerName').value = '';
+  document.getElementById('customerPhone').value = '';
+  alert('Customer saved successfully!');
+  await loadCustomers();
+    }
+   async function addCustomerPayment() {
+  const customerId = document.getElementById('paymentCustomer').value;
+  let remaining = Number(document.getElementById('paymentAmount').value);
+  const method = document.getElementById('paymentMethod').value;
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!customerId) {
+    alert('Please select a customer.');
+    return; 
+  }
+
+  if (!Number.isFinite(remaining) || remaining <= 0) {
+    alert('Enter a valid payment amount.');
+    return;
+  }
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: sales, error } = await supabaseClient
+    .from('sales')
+    .select('id, amount, amount_paid')
+    .eq('business_id', businessId)
+    .eq('customer_id', customerId)
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    alert('Could not load customer sales: ' + error.message);
+    return;
+  }
+
+  const outstandingSales = (sales || []).filter(sale =>
+    Number(sale.amount) > Number(sale.amount_paid || 0)
+  );
+
+  const totalOutstanding = outstandingSales.reduce(
+    (sum, sale) =>
+      sum + Number(sale.amount) - Number(sale.amount_paid || 0),
+    0
+  );
+
+  if (remaining > totalOutstanding) {
+    alert('Payment is greater than the customer’s outstanding balance.');
+    return;
+  }
+
+  for (const sale of outstandingSales) {
+    if (remaining <= 0) break;
+
+    const outstanding =
+      Number(sale.amount) - Number(sale.amount_paid || 0);
+
+    const allocated = Math.min(remaining, outstanding);
+    const newPaid = Number(sale.amount_paid || 0) + allocated;
+
+    const { error: updateError } = await supabaseClient
+      .from('sales')
+      .update({
+        amount_paid: newPaid,
+        payment_status: newPaid >= Number(sale.amount) ? 'Paid' : 'Partial'
+      })
+      .eq('id', sale.id)
+      .eq('business_id', businessId);
+
+    if (updateError) {
+      alert('Could not update sale: ' + updateError.message);
+      return;
+    }
+
+    const { error: paymentError } = await supabaseClient
+      .from('sale_payments')
+      .insert({
+        business_id: businessId,
+        sale_id: sale.id,
+        amount: allocated,
+        payment_method: method
+      });
+
+    if (paymentError) {
+      alert('Could not save payment: ' + paymentError.message);
+      return;
+    }
+
+    remaining -= allocated;
+  }
+
+  document.getElementById('paymentAmount').value = '';
+  alert('Customer payment allocated successfully!');
+  await loadSales();
+  await loadCustomers();
+  await loadReports();
+   }                                    
+  async function loadCustomers() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('customers')
+    .select('id, customer_name, phone')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    alert('Could not load customers: ' + error.message);
+    return;
+  }
+const saleCustomer = document.getElementById('saleCustomer');
+
+if (saleCustomer) {
+  saleCustomer.innerHTML = '<option value="">Walk-in customer</option>';
+
+  data.forEach(customer => {
+    const option = document.createElement('option');
+    option.value = customer.id;
+    option.textContent = customer.customer_name;
+    saleCustomer.appendChild(option);
+  });
+    }
+    const paymentCustomer = document.getElementById('paymentCustomer');
+
+if (paymentCustomer) {
+  paymentCustomer.innerHTML = '<option value="">Select customer</option>';
+
+  data.forEach(customer => {
+    const option = document.createElement('option');
+    option.value = customer.id;
+    option.textContent = customer.customer_name;
+    paymentCustomer.appendChild(option);
+  });
+}
+    const summaryDiv = document.getElementById('customerSummary');
+
+if (summaryDiv) {
+  const { data: purchases, error: purchaseError } = await supabaseClient
+    .from('sales')
+    .select('customer_id, amount, amount_paid, created_at')
+    .eq('business_id', businessId);
+  const { data: payments, error: paymentError } = await supabaseClient
+  .from('customer_payments')
+  .select('customer_id, amount')
+  .eq('business_id', businessId);
+const statementsDiv = document.getElementById('customerStatements');
+
+if (statementsDiv && !purchaseError) {
+  statementsDiv.innerHTML = data.map(customer => {
+    const transactions = (purchases || []).filter(
+      sale => sale.customer_id === customer.id
+    );
+
+    return `
+      <div class="entry">
+        <strong>${escapeHTML(customer.customer_name)} — Statement</strong>
+        ${transactions.length
+          ? transactions.map(sale => `
+              <p>Date: ${new Date(sale.created_at).toLocaleDateString()}</p>
+<p>Purchase: ${money(Number(sale.amount))}</p>
+            `).join('')
+          : '<p>No purchases recorded.</p>'
+        }
+      </div>
+    `;
+  }).join('');
+}
+  if (purchaseError) {
+    summaryDiv.textContent = 'Could not load purchase summary.';
+  } else {
+    summaryDiv.innerHTML = data.map(customer => {
+      const customerSales = (purchases || []).filter(
+        sale => sale.customer_id === customer.id
+      );
+
+      const totalSpent = customerSales.reduce(
+        (total, sale) => total + Number(sale.amount), 0
+      );
+const customerPayments = (payments || []).filter(
+  payment => payment.customer_id === customer.id
+);
+
+const initialPayments = customerSales.reduce(
+  (total, sale) => total + Number(sale.amount_paid || 0), 0
+);
+
+const laterPayments = customerPayments.reduce(
+  (total, payment) => total + Number(payment.amount), 0
+);
+
+const totalPaid = initialPayments + laterPayments;
+
+const balance = totalSpent - totalPaid;
+      return `
+        <div class="entry">
+          <strong>${escapeHTML(customer.customer_name)}</strong>
+          <p>Total purchases: ${customerSales.length}</p>
+          <p>Total spent: ${money(totalSpent)}</p>
+          <p>Total paid: ${money(totalPaid)}</p>
+<p>Outstanding balance: ${money(balance)}</p>
+        </div>
+      `;
+    }).join('');
+  }
+}
+  document.getElementById('customersList').innerHTML = data.length
+    ? data.map(c => `
+      <div class="entry">
+        <strong>${escapeHTML(c.customer_name)}</strong>
+        <p>${escapeHTML(c.phone || '')}</p>
+        <button onclick="editCustomer('${c.id}')">Edit</button>
+        <button onclick="deleteCustomer('${c.id}')">Delete</button>
+      </div>
+    `).join('')
+    : '<div class="empty">No customers added yet.</div>';
+    await loadCustomerPayments();
+  }
+async function loadCustomerPayments() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  const historyDiv = document.getElementById('customerPaymentHistory');
+
+  if (!businessId || !historyDiv) return;
+
+  const { data, error } = await supabaseClient
+    .from('customer_payments')
+    .select('amount, payment_method, created_at, customers(customer_name)')
+    .eq('business_id', businessId)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    historyDiv.textContent = 'Could not load payment history: ' + error.message;
+    return;
+  }
+
+  historyDiv.innerHTML = data.length
+    ? data.map(payment => `
+        <div class="entry">
+          <strong>${escapeHTML(payment.customers?.customer_name || 'Customer')}</strong>
+          <p>Paid: ${money(Number(payment.amount))}</p>
+          <p>Method: ${escapeHTML(payment.payment_method || 'Cash')}</p>
+          <p>Date: ${new Date(payment.created_at).toLocaleDateString()}</p>
+        </div>
+      `).join('')
+    : '<div class="empty">No customer payments recorded yet.</div>';
+    }
+    async function editCustomer(id) {
+  const newName = prompt('Enter the updated customer name:');
+  if (!newName || !newName.trim()) return;
+
+  const newPhone = prompt('Enter the updated phone number:');
+  if (newPhone === null) return;
+
+  const { error } = await supabaseClient
+    .from('customers')
+    .update({
+      customer_name: newName.trim(),
+      phone: newPhone.trim()
+    })
+    .eq('id', id);
+
+  if (error) {
+    alert('Could not update customer: ' + error.message);
+    return;
+  }
+
+  alert('Customer updated successfully!');
+  await loadCustomers();
+    }
+    async function deleteCustomer(id) {
+  if (!confirm('Are you sure you want to delete this customer?')) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('customers')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    alert('Could not delete customer: ' + error.message);
+    return;
+  }
+
+  alert('Customer deleted successfully!');
+  await loadCustomers();
+    }
+    async function loadReports() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select a business first.');
+    return;
+  }
+
+  const startInput = document.getElementById('reportStartDate');
+  const endInput = document.getElementById('reportEndDate');
+
+  const today = new Date();
+  const todayString = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const monthStart = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-01`;
+
+  if (!startInput.value) startInput.value = monthStart;
+  if (!endInput.value) endInput.value = todayString;
+
+  const startDate = startInput.value;
+  const endDate = endInput.value;
+
+  if (startDate > endDate) {
+    alert('Start date cannot be after end date.');
+    return;
+  }
+
+  const startTime = new Date(startDate + 'T00:00:00').getTime();
+  const endExclusive = new Date(endDate + 'T00:00:00').getTime() + 86400000;
+
+  const inPeriod = item => {
+    const time = new Date(item.created_at).getTime();
+    return time >= startTime && time < endExclusive;
+  };
+
+  const [
+    salesResult,
+    expensesResult,
+    salePaymentsResult,
+    customerPaymentsResult
+  ] = await Promise.all([
+    supabaseClient.from('sales')
+      .select('amount, amount_paid, created_at, customers(customer_name)')
+      .eq('business_id', businessId),
+
+    supabaseClient.from('expenses')
+      .select('amount, description, category, created_at')
+      .eq('business_id', businessId),
+
+    supabaseClient.from('sale_payments')
+      .select('amount, payment_method, created_at')
+      .eq('business_id', businessId),
+
+    supabaseClient.from('customer_payments')
+      .select('amount, payment_method, created_at, customers(customer_name)')
+      .eq('business_id', businessId)
+  ]);
+
+  if (salesResult.error || expensesResult.error ||
+      salePaymentsResult.error || customerPaymentsResult.error) {
+    alert('Could not generate report. Please try again.');
+    console.error(
+      salesResult.error,
+      expensesResult.error,
+      salePaymentsResult.error,
+      customerPaymentsResult.error
+    );
+    return;
+  }
+
+  const periodSales = (salesResult.data || []).filter(inPeriod);
+  const periodExpenses = (expensesResult.data || []).filter(inPeriod);
+  const periodSalePayments = (salePaymentsResult.data || []).filter(inPeriod);
+  const periodCustomerPayments = (customerPaymentsResult.data || []).filter(inPeriod);
+
+  const totalSales = periodSales.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const totalExpenses = periodExpenses.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const saleReceipts = periodSalePayments.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const customerReceipts = periodCustomerPayments.reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
+
+  const totalReceived = saleReceipts + customerReceipts;
+
+  const outstandingCredit = periodSales.reduce(
+    (sum, item) => sum + Math.max(
+      0,
+      Number(item.amount || 0) - Number(item.amount_paid || 0)
+    ), 0
+  );
+
+  const netCashFlow = totalReceived - totalExpenses;
+
+  document.getElementById('reportSales').textContent = money(totalSales);
+  document.getElementById('reportReceived').textContent = money(totalReceived);
+  document.getElementById('reportExpenses').textContent = money(totalExpenses);
+  document.getElementById('reportBalance').textContent = money(netCashFlow);
+  document.getElementById('reportCredit').textContent = money(outstandingCredit);
+
+  let details = `
+    <div class="entry">Sales recorded: <strong>${periodSales.length}</strong></div>
+    <div class="entry">Payments received: <strong>${periodSalePayments.length + periodCustomerPayments.length}</strong></div>
+    <div class="entry">Expenses recorded: <strong>${periodExpenses.length}</strong></div>
+    <h3>Sales</h3>
+  `;
+
+  details += periodSales.length
+    ? periodSales.map(item => `
+        <div class="entry">
+          ${escapeHTML(String(item.customers?.customer_name || 'Walk-in customer'))}
+          <strong style="float:right">${money(item.amount)}</strong>
+          <small>${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+      `).join('')
+    : '<div class="empty">No sales in this period.</div>';
+
+  details += '<h3>Payments Received</h3>';
+
+  const allPayments = [
+    ...periodSalePayments,
+    ...periodCustomerPayments
+  ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  details += allPayments.length
+    ? allPayments.map(item => `
+        <div class="entry">
+          ${escapeHTML(String(item.payment_method || 'Not specified'))}
+          <strong style="float:right">${money(item.amount)}</strong>
+          <small>${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+      `).join('')
+    : '<div class="empty">No payments received in this period.</div>';
+
+  details += '<h3>Expenses</h3>';
+
+  details += periodExpenses.length
+    ? periodExpenses.map(item => `
+        <div class="entry">
+          ${escapeHTML(String(item.description || 'Expense'))}
+          <strong style="float:right">${money(item.amount)}</strong>
+          <small>${escapeHTML(String(item.category || 'General'))} · ${new Date(item.created_at).toLocaleDateString()}</small>
+        </div>
+      `).join('')
+    : '<div class="empty">No expenses in this period.</div>';
+
+  document.getElementById('reportDetails').innerHTML = details;
+    }
+    function exportReportsPDF() {
+  if (!window.jspdf) {
+    alert('PDF library is not loaded.');
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFontSize(18);
+  doc.text('MTAAFLOW BUSINESS REPORT', 14, 20);
+
+  doc.setFontSize(11);
+  doc.text('Report Period: ' +
+    document.getElementById('reportStartDate').value +
+    ' to ' +
+    document.getElementById('reportEndDate').value, 14, 32);
+
+  const summary = [
+    'Total Sales: ' + document.getElementById('reportSales').innerText,
+    'Payments Received: ' + document.getElementById('reportReceived').innerText,
+    'Total Expenses: ' + document.getElementById('reportExpenses').innerText,
+    'Net Cash Flow: ' + document.getElementById('reportBalance').innerText,
+    'Outstanding Credit: ' + document.getElementById('reportCredit').innerText
+  ];
+
+  let y = 45;
+
+  summary.forEach(line => {
+    doc.text(line, 14, y);
+    y += 9;
+  });
+
+  y += 5;
+  doc.setFontSize(14);
+  doc.text('Report Details', 14, y);
+  y += 9;
+
+  doc.setFontSize(10);
+
+  const details = document.getElementById('reportDetails').innerText;
+  const lines = doc.splitTextToSize(details, 180);
+
+  lines.forEach(line => {
+    if (y > 280) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.text(line, 14, y);
+    y += 6;
+  });
+
+  doc.save('MTAAFLOW-Business-Report.pdf');
+}
+
+function exportReportsExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('Excel library is not loaded.');
+    return;
+  }
+
+  const summary = [
+    ['MTAAFLOW BUSINESS REPORT'],
+    ['Start Date', document.getElementById('reportStartDate').value],
+    ['End Date', document.getElementById('reportEndDate').value],
+    [],
+    ['Report Item', 'Amount'],
+    ['Total Sales', document.getElementById('reportSales').innerText],
+    ['Payments Received', document.getElementById('reportReceived').innerText],
+    ['Total Expenses', document.getElementById('reportExpenses').innerText],
+    ['Net Cash Flow', document.getElementById('reportBalance').innerText],
+    ['Outstanding Credit', document.getElementById('reportCredit').innerText]
+  ];
+
+  const details = document.getElementById('reportDetails').innerText
+    .split('\n')
+    .filter(line => line.trim() !== '')
+    .map(line => [line]);
+
+  const workbook = XLSX.utils.book_new();
+
+  const summarySheet = XLSX.utils.aoa_to_sheet(summary);
+  const detailsSheet = XLSX.utils.aoa_to_sheet([
+    ['Report Details'],
+    ...details
+  ]);
+
+  XLSX.utils.book_append_sheet(workbook, summarySheet, 'Summary');
+  XLSX.utils.book_append_sheet(workbook, detailsSheet, 'Details');
+
+  XLSX.writeFile(workbook, 'MTAAFLOW-Business-Report.xlsx');
+}
+    let salesChartInstance = null;
+let expensesChartInstance = null;
+let profitChartInstance = null;
+
+async function loadAnalytics() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  if (!businessId) {
+    alert('Please select your business first.');
+    return;
+  }
+
+  const { data: sales, error: salesError } = await supabaseClient
+    .from('sales')
+    .select('amount, created_at')
+    .eq('business_id', businessId);
+
+  const { data: expenses, error: expensesError } = await supabaseClient
+    .from('expenses')
+    .select('amount, created_at')
+    .eq('business_id', businessId);
+
+  if (salesError || expensesError) {
+    alert('Could not load analytics data.');
+    return;
+  }
+
+  const labels = [];
+  const salesTotals = [];
+  const expenseTotals = [];
+  const profitTotals = [];
+
+  const dateKey = date =>
+    date.getFullYear() + '-' +
+    String(date.getMonth() + 1).padStart(2, '0') + '-' +
+    String(date.getDate()).padStart(2, '0');
+
+  for (let i = 6; i >= 0; i--) {
+    const day = new Date();
+    day.setHours(0, 0, 0, 0);
+    day.setDate(day.getDate() - i);
+
+    const key = dateKey(day);
+
+    labels.push(day.toLocaleDateString('en-KE', {
+      weekday: 'short',
+      day: 'numeric'
+    }));
+
+    const dailySales = (sales || [])
+      .filter(item => dateKey(new Date(item.created_at)) === key)
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    const dailyExpenses = (expenses || [])
+      .filter(item => dateKey(new Date(item.created_at)) === key)
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    salesTotals.push(dailySales);
+    expenseTotals.push(dailyExpenses);
+    profitTotals.push(dailySales - dailyExpenses);
+  }
+
+  if (salesChartInstance) salesChartInstance.destroy();
+  if (expensesChartInstance) expensesChartInstance.destroy();
+  if (profitChartInstance) profitChartInstance.destroy();
+
+  salesChartInstance = new Chart(document.getElementById('salesChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Sales (KES)',
+        data: salesTotals
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  expensesChartInstance = new Chart(document.getElementById('expensesChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Expenses (KES)',
+        data: expenseTotals
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  profitChartInstance = new Chart(document.getElementById('profitChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Daily Net (KES)',
+        data: profitTotals,
+        tension: 0.3
+      }]
+    },
+    options: { responsive: true }
+  });
+}
+function render(){
+  let totalS = sales.reduce((a,b)=>a+b,0);
+  let totalE = expenses.reduce((a,b)=>a+b,0);
+
+  document.getElementById('totalSales').textContent = money(totalS);
+  document.getElementById('totalExpenses').textContent = money(totalE);
+  document.getElementById('totalStock').textContent = stock.length;
+  document.getElementById('balance').textContent = money(totalS-totalE);
+
+  document.getElementById('salesList').innerHTML = sales.length
+    ? sales.map((v,i)=>`<div class="entry">Sale ${i+1}<strong style="float:right">${money(v)}</strong></div>`).join('')
+    : '<div class="empty">No sales recorded yet.</div>';
+
+  document.getElementById('expenseList').innerHTML = expenseRecords.length
+  ? expenseRecords.map(e => `
+    <div class="entry">
+      <strong>${escapeHTML(e.description || 'Expense')}</strong>
+      <p>Category: ${escapeHTML(e.category || 'Other')}</p>
+      <p>Amount: ${money(Number(e.amount))}</p>
+      <button onclick="deleteExpense('${e.id}')">Delete</button>
+    </div>
+  `).join('')
+  : '<div class="empty">No expenses recorded yet.</div>';
+
+  document.getElementById('stockList').innerHTML = stock.length
+  ? stock.map(p=>`<div class="entry">
+      <strong>${escapeHTML(p.name)}</strong>
+      <strong style="float:right">${p.qty} units</strong>
+      <p>Buying price: KES ${Number(p.buying_price || 0).toLocaleString()}</p>
+      <p>Selling price: KES ${Number(p.selling_price || 0).toLocaleString()}</p>
+      <p>Profit per unit: KES ${(Number(p.selling_price || 0) - Number(p.buying_price || 0)).toLocaleString()}</p>
+      ${p.qty <= 5 ? '<p style="color:red;font-weight:bold">LOW STOCK — Restock soon!</p>' : ''}
+      <button onclick="editStock('${p.id}')">Edit</button>
+      <button onclick="deleteStock('${p.id}')">Delete</button>
+    </div>`).join('')
+  : '<div class="empty">No products added yet.</div>';
+}
+async function editStock(productId) {
+  const product = stock.find(p => String(p.id) === String(productId));
+
+  if (!product) {
+    alert('Product not found.');
+    return;
+  }
+
+  const name = prompt('Product name:', product.name);
+  if (name === null) return;
+
+  const qtyInput = prompt('Quantity:', product.qty);
+  if (qtyInput === null) return;
+
+  const buyingInput = prompt('Buying price per unit (KES):', product.buying_price || 0);
+  if (buyingInput === null) return;
+
+  const sellingInput = prompt('Selling price per unit (KES):', product.selling_price || 0);
+  if (sellingInput === null) return;
+
+  const qty = Number(qtyInput);
+  const buyingPrice = Number(buyingInput);
+  const sellingPrice = Number(sellingInput);
+
+  if (!name.trim() || !Number.isInteger(qty) || qty < 0 ||
+      !Number.isFinite(buyingPrice) || buyingPrice < 0 ||
+      !Number.isFinite(sellingPrice) || sellingPrice < 0) {
+    alert('Please enter valid product details and prices.');
+    return;
+  }
+
+  const businessId = localStorage.getItem('mfActiveBusiness');
+
+  const { error } = await supabaseClient
+    .from('products')
+    .update({
+      name: name.trim(),
+      quantity: qty,
+      buying_price: buyingPrice,
+      selling_price: sellingPrice,
+      unit_price: sellingPrice
+    })
+    .eq('id', productId)
+    .eq('business_id', businessId);
+
+  if (error) {
+    alert('Could not update product: ' + error.message);
+    return;
+  }
+
+  alert('Product updated successfully!');
+  await loadStock();
+}
+    
+async function registerUser() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMessage');
+
+  if (!email || !password) {
+    msg.textContent = 'Enter your email and password.';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: 'https://devisomondi3157-oss.github.io/mtaaflow/'
+    }
+  });
+
+  msg.textContent = error
+    ? error.message
+    : 'Account created! Please check your email and click the confirmation link to activate your MTAAFLOW account. Once confirmed, return here and log in.';
+}
+
+async function loginUser() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const msg = document.getElementById('authMessage');
+
+  if (!email || !password) {
+    msg.textContent = 'Enter your email and password.';
+    return;
+  }
+
+  msg.textContent = 'Logging in...';
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Could not verify your account. Please log in again.';
+    return;
+  }
+
+  const { data: businesses, error: businessError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id')
+      .eq('owner_id', userData.user.id);
+
+  if (businessError) {
+    msg.textContent = businessError.message;
+    return;
+  }
+if (businesses.length > 0) {
+  localStorage.setItem('mfActiveBusiness', businesses[0].id);
+} else {
+  localStorage.removeItem('mfActiveBusiness');
+}
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('auth').classList.remove('active');
+
+  document.getElementById('home').classList.remove('active');
+  document.getElementById('businessSetup').classList.remove('active');
+
+  if (businesses.length > 0) {
+  document.getElementById('home').classList.add('active');
+  await loadDashboard();
+} else {
+    document.getElementById('businessSetup').classList.add('active');
+  }
+
+  window.scrollTo(0, 0);
+}
+
+async function createBusiness() {
+  const name = document.getElementById('businessName').value.trim();
+  const type = document.getElementById('businessType').value.trim();
+  const msg = document.getElementById('businessMessage');
+
+  if (!name) {
+    msg.textContent = 'Please enter your business name.';
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: existing, error: checkError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id')
+      .eq('owner_id', userData.user.id)
+      .eq('business_name', name);
+
+  if (checkError) {
+    msg.textContent = checkError.message;
+    return;
+  }
+
+  if (existing.length > 0) {
+    msg.textContent = 'This workspace already exists.';
+    return;
+  }
+
+  const location = document.getElementById('businessLocation').value.trim();
+const currency = document.getElementById('businessCurrency').value;
+
+const { error } = await supabaseClient
+  .from('businesses')
+  .insert({
+    owner_id: userData.user.id,
+    business_name: name,
+    business_type: type,
+    location: location,
+    currency: currency
+  });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  msg.textContent = 'Workspace created successfully!';
+  document.getElementById('businessSetup').classList.remove('active');
+  document.getElementById('home').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+async function showBusinessSettings() {
+  document.getElementById('home').classList.remove('active');
+  document.getElementById('businessSettings').classList.add('active');
+  window.scrollTo(0, 0);
+
+  const display = document.getElementById('existingBusinessName');
+  const msg = document.getElementById('settingsMessage');
+
+  display.textContent = 'Loading workspace...';
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    display.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: businesses, error } = await supabaseClient
+    .from('businesses')
+    .select('id, business_name, business_type, location, currency')
+    .eq('owner_id', userData.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    display.textContent = error.message;
+    return;
+  }
+
+  const list = businesses || [];
+
+  display.textContent = list.length
+    ? list.map(b => b.business_name).join(', ')
+    : 'No workspace found.';
+
+  const selector = document.getElementById('businessSelector');
+  selector.innerHTML = '<option value="">Select a business</option>';
+
+  list.forEach(business => {
+    const option = document.createElement('option');
+    option.value = business.id;
+    option.textContent = business.business_name;
+    selector.appendChild(option);
+  });
+
+  const activeBusiness =
+    list.find(b => b.id === localStorage.getItem('mfActiveBusiness'))
+    || list[0];
+
+  if (activeBusiness) {
+    selector.value = activeBusiness.id;
+    localStorage.setItem('mfActiveBusiness', activeBusiness.id);
+
+    document.getElementById('existingBusinessDetails').textContent =
+      'Location: ' + (activeBusiness.location || 'Not set') +
+      ' | Currency: ' + (activeBusiness.currency || 'KES');
+
+    document.getElementById('editBusinessName').value =
+      activeBusiness.business_name || '';
+
+    document.getElementById('editBusinessType').value =
+      activeBusiness.business_type || '';
+
+    document.getElementById('editBusinessLocation').value =
+      activeBusiness.location || '';
+
+    document.getElementById('editBusinessCurrency').value =
+      activeBusiness.currency || 'KES';
+  } else {
+    msg.textContent = 'Create your first business workspace.';
+  }
+}
+
+function showDashboard() {
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  document.getElementById('home').classList.add('active');
+  window.scrollTo(0, 0);
+  loadDashboard();
+}
+
+async function showAccountSettings() {
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  document.getElementById('accountSettings').classList.add('active');
+
+  const emailDisplay = document.getElementById('accountEmail');
+  emailDisplay.textContent = 'Loading...';
+
+  const { data, error } = await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
+    emailDisplay.textContent = 'Could not load account details.';
+    return;
+  }
+
+  emailDisplay.textContent = data.user.email;
+  window.scrollTo(0, 0);
+}
+
+async function logoutUser() {
+  const confirmed = confirm('Are you sure you want to log out?');
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('Logout failed: ' + error.message);
+    return;
+  }
+
+  localStorage.removeItem('mfActiveBusiness');
+
+  sales = [];
+  stock = [];
+  expenses = [];
+  render();
+
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  document.getElementById('auth').style.display = 'block';
+  document.getElementById('auth').classList.add('active');
+
+  document.getElementById('authMessage').textContent =
+    'You have successfully logged out.';
+
+  document.getElementById('authPassword').value = '';
+
+  window.scrollTo(0, 0);
+}
+
+window.showDashboard = showDashboard;
+window.showAccountSettings = showAccountSettings;
+window.logoutUser = logoutUser;
+async function updateBusinessProfile() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  const msg = document.getElementById('settingsMessage');
+
+  const businessName =
+    document.getElementById('editBusinessName').value.trim();
+
+  const businessType =
+    document.getElementById('editBusinessType').value.trim();
+
+  const location =
+    document.getElementById('editBusinessLocation').value.trim();
+
+  const currency =
+    document.getElementById('editBusinessCurrency').value;
+
+  if (!businessId || !businessName) {
+    msg.textContent = 'Select a business and enter its name.';
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: existing, error: checkError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id, business_name')
+      .eq('owner_id', userData.user.id);
+
+  if (checkError) {
+    msg.textContent = checkError.message;
+    return;
+  }
+
+  const normalizedName = businessName.toLowerCase().replace(/\s+/g, ' ');
+
+  const duplicate = (existing || []).some(b =>
+    b.id !== businessId &&
+    b.business_name.toLowerCase().replace(/\s+/g, ' ') === normalizedName
+  );
+
+  if (duplicate) {
+    msg.textContent = 'Another business already uses this name.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('businesses')
+    .update({
+      business_name: businessName,
+      business_type: businessType,
+      location: location,
+      currency: currency
+    })
+    .eq('id', businessId)
+    .eq('owner_id', userData.user.id);
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  await showBusinessSettings();
+  msg.textContent = 'Business profile updated successfully!';
+}
+async function createAnotherBusiness() {
+  const name = document.getElementById('newBusinessName').value.trim();
+  const type = document.getElementById('newBusinessType').value.trim();
+  const location = document.getElementById('newBusinessLocation').value.trim();
+  const currency = document.getElementById('newBusinessCurrency').value;
+  const msg = document.getElementById('settingsMessage');
+
+  if (!name) {
+    msg.textContent = 'Please enter a business name.';
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    msg.textContent = 'Please log in again.';
+    return;
+  }
+
+  const { data: existing, error: checkError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id, business_name')
+      .eq('owner_id', userData.user.id);
+
+  if (checkError) {
+    msg.textContent = checkError.message;
+    return;
+  }
+
+  const normalizedName = name.toLowerCase().replace(/\s+/g, ' ');
+
+  const duplicate = (existing || []).some(b =>
+    b.business_name.toLowerCase().replace(/\s+/g, ' ') === normalizedName
+  );
+
+  if (duplicate) {
+    msg.textContent = 'This business already exists.';
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('businesses')
+    .insert({
+      owner_id: userData.user.id,
+      business_name: name,
+      business_type: type,
+      location: location,
+      currency: currency
+    });
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  document.getElementById('newBusinessName').value = '';
+  document.getElementById('newBusinessType').value = '';
+  document.getElementById('newBusinessLocation').value = '';
+  document.getElementById('newBusinessCurrency').value = 'KES';
+
+  await showBusinessSettings();
+  msg.textContent = 'Business added successfully!';
+}
+
+async function switchBusiness() {
+  const selector = document.getElementById('businessSelector');
+  const businessId = selector.value;
+
+  if (!businessId) return;
+
+  localStorage.setItem('mfActiveBusiness', businessId);
+
+  await showBusinessSettings();
+
+  alert('Business selected successfully!');
+    }
+    async function addStaff() {
+  const email = document.getElementById('staffEmail').value.trim();
+  const role = document.getElementById('staffRole').value;
+  const msg = document.getElementById('staffMessage');
+  const businessId = localStorage.getItem('mfActiveBusiness');
+      const { data: currentUser } = await supabaseClient.auth.getUser();
+alert("Logged-in User ID: " + currentUser.user.id);
+      alert("Active Business ID: " + businessId);
+
+  if (!email || !email.includes('@')) {
+    msg.textContent = 'Enter a valid staff email address.';
+    return;
+  }
+
+  if (!businessId) {
+    msg.textContent = 'Please select your business first.';
+    return;
+  }
+
+  msg.textContent = 'Sending invitation...';
+
+  const { data: sessionData, error: sessionError } =
+  await supabaseClient.auth.getSession();
+
+if (sessionError || !sessionData.session) {
+  msg.textContent = 'Please log in again.';
+  return;
+}
+
+const { data, error } = await supabaseClient.functions.invoke(
+  'smart-action',
+  {
+    headers: {
+      Authorization: `Bearer ${sessionData.session.access_token}`
+    },
+    body: {
+      email: email,
+      role: role,
+      business_id: businessId
+    }
+  }
+);
+
+  if (error) {
+  let details = error.message;
+
+  if (error.context) {
+    try {
+      const result = await error.context.json();
+      details = result.error || JSON.stringify(result);
+    } catch (_) {}
+  }
+
+  msg.textContent = 'Invitation failed: ' + details;
+  return;
+  }
+
+  if (data && data.error) {
+    msg.textContent = data.error; 
+    return;
+  }
+
+  msg.textContent = data.message || 'Invitation sent successfully!';
+  document.getElementById('staffEmail').value = '';
+    }
+    async function loadStaff() {
+  const businessId = localStorage.getItem('mfActiveBusiness');
+  const staffList = document.getElementById('staffList');
+
+  if (!businessId || !staffList) return;
+
+  staffList.innerHTML = 'Loading staff...';
+
+  const { data, error } = await supabaseClient
+    .from('business_members')
+    .select('id, user_id, role, created_at')
+    .eq('business_id', businessId);
+
+  if (error) {
+    staffList.innerHTML = 'Unable to load staff: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    staffList.innerHTML = 'No staff members found.';
+    return;
+  }
+
+  staffList.innerHTML = data.map(member => `
+    <div class="staff-card">
+      <strong>${member.role.toUpperCase()}</strong>
+      <p>Staff ID: ${member.user_id}</p>
+      <small>Joined: ${new Date(member.created_at).toLocaleDateString()}</small>
+    </div>
+  `).join('');
+    }
+</script>
+  <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(() => console.log('MTAAFLOW app ready'))
+      .catch(error => console.error('Service worker error:', error));
+  });
+}
+ function updateConnectionStatus() {
+  const status = document.getElementById('connectionStatus');
+
+  if (status) {
+    status.style.display = navigator.onLine ? 'none' : 'block';
+  }
+}
+
+window.addEventListener('online', updateConnectionStatus);
+window.addEventListener('offline', updateConnectionStatus);
+
+updateConnectionStatus();window.addEventListener('load', () => {
+  setTimeout(() => {
+    const splash = document.getElementById('splashScreen');
+    if (splash) splash.style.display = 'none';
+  }, 1500);
+});</script>
+</body>
+  </html>
+  

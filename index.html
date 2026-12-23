@@ -520,7 +520,14 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  }
 );
 let sales=JSON.parse(localStorage.getItem('mfSales')||'[]');
 let stock=JSON.parse(localStorage.getItem('mfStock')||'[]');
@@ -1917,7 +1924,44 @@ if (businesses.length > 0) {
 
   window.scrollTo(0, 0);
 }
+async function restoreLoginSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
 
+  if (error || !data.session) return;
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) return;
+
+  const { data: businesses, error: businessError } =
+    await supabaseClient
+      .from('businesses')
+      .select('id')
+      .eq('owner_id', userData.user.id);
+
+  if (businessError) {
+    document.getElementById('authMessage').textContent =
+      'Could not restore your account. Please log in again.';
+    return;
+  }
+
+  document.getElementById('auth').style.display = 'none';
+  document.getElementById('auth').classList.remove('active');
+
+  document.querySelectorAll('.section').forEach(section => {
+    section.classList.remove('active');
+  });
+
+  if (businesses && businesses.length > 0) {
+    localStorage.setItem('mfActiveBusiness', businesses[0].id);
+    document.getElementById('home').classList.add('active');
+    await loadDashboard();
+  } else {
+    localStorage.removeItem('mfActiveBusiness');
+    document.getElementById('businessSetup').classList.add('active');
+  }
+              }
 async function createBusiness() {
   const name = document.getElementById('businessName').value.trim();
   const type = document.getElementById('businessType').value.trim();
@@ -2362,6 +2406,7 @@ const { data, error } = await supabaseClient.functions.invoke(
     </div>
   `).join('');
     }
+   window.addEventListener('load', restoreLoginSession); 
 </script>
   <script>
 if ('serviceWorker' in navigator) {
